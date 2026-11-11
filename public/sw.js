@@ -17,7 +17,16 @@ async function precache(cache) {
   await cache.put(SHELL, response.clone());
   const html = await response.text();
   const assets = [...html.matchAll(/(?:src|href)="(\.?\/assets\/[^"]+)"/g)].map((m) => m[1]);
-  await cache.addAll([...new Set(assets), './favicon.svg', './manifest.webmanifest']);
+  await cache.addAll([
+    ...new Set(assets),
+    './favicon.svg',
+    './nthuse-icon.svg',
+    './nthuse-icon-180.png',
+    './nthuse-icon-192.png',
+    './nthuse-icon-512.png',
+    './Nthuse.svg',
+    './manifest.webmanifest',
+  ]);
 }
 
 self.addEventListener('install', (event) => {

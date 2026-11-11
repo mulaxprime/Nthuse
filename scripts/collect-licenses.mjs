@@ -80,11 +80,12 @@ for (const name of [...(await resolveTree(roots))].sort()) {
   (found_ ? found : missing).push(found_ ?? name);
 }
 
-const header = `Third-party licenses bundled into EdenText
+const header = `Third-party licenses bundled into Nthuse
 ==========================================
 
-EdenText itself is licensed under the AGPL-3.0-only; see the LICENSE file in the
-source repository (linked from the app's About dialog). The components below are
+Nthuse is a modified version of EdenText, originally created by Steffen Becker, and is
+licensed under the AGPL-3.0-only; see the LICENSE file in the source repository (linked
+from the app's About dialog). The components below are
 compiled into the application bundle and keep their own licenses, reproduced in
 full. Fonts and language data carry their licenses beside them, under
 /font-licenses/, /dictionaries/ and /thesaurus/.

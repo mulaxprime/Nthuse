@@ -1937,7 +1937,7 @@ describe('Leg 13: document properties (meta.xml / docProps/core.xml)', () => {
     check('dc:title', meta.includes('<dc:title>Jahresbericht</dc:title>'), meta);
     check('one meta:keyword per keyword', /<meta:keyword>Bilanz<\/meta:keyword><meta:keyword>Prüfung<\/meta:keyword>/.test(meta));
     check('ampersand escaped', meta.includes('Entwurf &amp; Vorlage'));
-    check('generator is ours', meta.includes('<meta:generator>EdenText</meta:generator>'));
+    check('generator is ours', meta.includes('<meta:generator>Nthuse</meta:generator>'));
     const back = importOdt(bytes).props;
     check('round-trips whole', JSON.stringify(back) === JSON.stringify(props), back);
   });

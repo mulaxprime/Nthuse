@@ -852,7 +852,7 @@ const it: Messages = {
     restartNumbering: 'Ricomincia numerazione',
   },
   about: {
-    label: 'Informazioni su EdenText',
+    label: 'Informazioni su Nthuse',
     tagline: 'Un elaboratore di testi completo, direttamente nel browser',
     points: ['Gratuito · Open source · Private by Design'],
     version: (v: string) => `Versione ${v}`,
@@ -1456,9 +1456,9 @@ const it: Messages = {
     chooseFormat: 'In quale formato salvare?',
     saveDocument: 'Salva documento',
     couldNotSave: 'Impossibile salvare questo file.',
-    fileChangedElsewhere: (name: string) => `“${name}” è stato modificato al di fuori di EdenText dall'ultima apertura o dall'ultimo salvataggio. Sovrascriverlo comunque? In caso contrario, il documento viene salvato con un nuovo nome.`,
+    fileChangedElsewhere: (name: string) => `“${name}” è stato modificato al di fuori di Nthuse dall'ultima apertura o dall'ultimo salvataggio. Sovrascriverlo comunque? In caso contrario, il documento viene salvato con un nuovo nome.`,
     scriptBlocked: 'Non è stato possibile caricare una parte dell\'app: a impedirlo è un blocco degli script (uBlock Origin, NoScript, modalità privacy rigorosa). Consenti questo sito e riprova.',
-    appUpdated: 'EdenText è stato aggiornato dopo l\'apertura di questa scheda e questa parte della versione precedente non è più disponibile. Ricarica la pagina. Con il salvataggio automatico disattivato, ricaricando si perdono le modifiche non salvate in un file.',
+    appUpdated: 'Nthuse è stato aggiornato dopo l\'apertura di questa scheda e questa parte della versione precedente non è più disponibile. Ricarica la pagina. Con il salvataggio automatico disattivato, ricaricando si perdono le modifiche non salvate in un file.',
     couldNotLoadGrammar: 'Impossibile caricare il controllo grammaticale.',
     couldNotLoadThesaurus: 'Impossibile caricare l\'elenco dei sinonimi.',
     couldNotLoadDictionary: (language: string) =>

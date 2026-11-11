@@ -262,7 +262,7 @@ const CELL_LIST_BULLET_STYLE = 'TblListBullet';
 const CELL_LIST_NUMBER_STYLE = 'TblListNumber';
 
 // What both formats name as the producing application (ODF meta:generator).
-export const GENERATOR = 'EdenText';
+export const GENERATOR = 'Nthuse';
 
 // The bundled screen font → the metric-identical name declared in files, so
 // LibreOffice and Word render with the editor's metrics.

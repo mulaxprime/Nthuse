@@ -1,6 +1,9 @@
 <script lang="ts">
   import { t } from '../i18n/i18n.svelte';
-  const REPO_URL = 'https://github.com/stffnb/edentext';
+  import { embedded } from '../embed/mode';
+  const REPO_URL = embedded
+    ? 'https://github.com/stffnb/edentext'
+    : 'https://github.com/mulaxprime/Nthuse';
 
   let { open = $bindable(false) }: { open?: boolean } = $props();
 
@@ -40,9 +43,9 @@
       </svg>
     </button>
 
-    <img class="icon" src="favicon.svg" alt="" aria-hidden="true" />
+    <img class="icon" src={embedded ? 'favicon.svg' : 'nthuse-icon.svg'} alt="" aria-hidden="true" />
 
-    <img class="logo" src="EdenText.png" alt="EdenText" />
+    <img class="logo" src={embedded ? 'EdenText.png' : 'Nthuse.svg'} alt={embedded ? 'EdenText' : 'Nthuse'} />
 
     <p class="tagline">{t().about.tagline}</p>
 

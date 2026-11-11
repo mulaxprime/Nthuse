@@ -1,5 +1,5 @@
 // Greek catalog. Terminology follows the Greek Microsoft Word resources where available.
-// EdenText-specific messages are translated idiomatically; structure mirrors en.ts exactly.
+// Product-specific messages are translated idiomatically; structure mirrors en.ts exactly.
 
 import type { Messages } from './en';
 
@@ -869,7 +869,7 @@ const el: Messages = {
     restartNumbering: "Επανεκκίνηση αρίθμησης",
   },
   about: {
-    label: "Πληροφορίες για το EdenText",
+    label: "Πληροφορίες για το Nthuse",
     tagline: 'Ολοκληρωμένος επεξεργαστής κειμένου απευθείας στο πρόγραμμα περιήγησης',
     points: ["Δωρεάν · Ανοιχτός κώδικας · Private by Design"],
     version: (v: string) => `Έκδοση ${v}`,
@@ -1474,9 +1474,9 @@ const el: Messages = {
     chooseFormat: "Σε ποια μορφή θέλετε να γίνει αποθήκευση;",
     saveDocument: "Αποθήκευση εγγράφου",
     couldNotSave: "Δεν ήταν δυνατή η αποθήκευση αυτού του αρχείου.",
-    fileChangedElsewhere: (name: string) => `Το «${name}» άλλαξε εκτός του EdenText από τότε που ανοίχτηκε ή αποθηκεύτηκε τελευταία φορά. Να αντικατασταθεί παρ’ όλα αυτά; Διαφορετικά, το έγγραφο αποθηκεύεται με νέο όνομα.`,
+    fileChangedElsewhere: (name: string) => `Το «${name}» άλλαξε εκτός του Nthuse από τότε που ανοίχτηκε ή αποθηκεύτηκε τελευταία φορά. Να αντικατασταθεί παρ’ όλα αυτά; Διαφορετικά, το έγγραφο αποθηκεύεται με νέο όνομα.`,
     scriptBlocked: "Δεν ήταν δυνατή η φόρτωση μέρους της εφαρμογής — την εμποδίζει ένα πρόγραμμα αποκλεισμού σεναρίων (uBlock Origin, NoScript, αυστηρή λειτουργία απορρήτου). Επιτρέψτε αυτόν τον ιστότοπο και δοκιμάστε ξανά.",
-    appUpdated: "Το EdenText ενημερώθηκε από τότε που άνοιξε αυτή η καρτέλα και αυτό το μέρος της παλιάς έκδοσης δεν είναι πλέον διαθέσιμο. Φορτώστε ξανά τη σελίδα. Με την αυτόματη αποθήκευση απενεργοποιημένη, οι αλλαγές που δεν έχουν αποθηκευτεί σε αρχείο χάνονται κατά την επαναφόρτωση.",
+    appUpdated: "Το Nthuse ενημερώθηκε από τότε που άνοιξε αυτή η καρτέλα και αυτό το μέρος της παλιάς έκδοσης δεν είναι πλέον διαθέσιμο. Φορτώστε ξανά τη σελίδα. Με την αυτόματη αποθήκευση απενεργοποιημένη, οι αλλαγές που δεν έχουν αποθηκευτεί σε αρχείο χάνονται κατά την επαναφόρτωση.",
     couldNotLoadGrammar: "Δεν ήταν δυνατή η φόρτωση του γραμματικού ελέγχου.",
     couldNotLoadThesaurus: "Δεν ήταν δυνατή η φόρτωση της λίστας συνωνύμων.",
     couldNotLoadDictionary: (language: string) =>

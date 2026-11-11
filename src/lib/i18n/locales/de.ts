@@ -860,7 +860,7 @@ const de: Messages = {
     restartNumbering: 'Nummerierung neu beginnen',
   },
   about: {
-    label: 'Über EdenText',
+    label: 'Über Nthuse',
     tagline: 'Vollwertige Textverarbeitung direkt im Browser',
     points: ['Kostenlos · Open Source · Private by Design'],
     version: (v) => `Version ${v}`,
@@ -1464,9 +1464,9 @@ const de: Messages = {
     chooseFormat: 'In welchem Format speichern?',
     saveDocument: 'Dokument speichern',
     couldNotSave: 'Diese Datei konnte nicht gespeichert werden.',
-    fileChangedElsewhere: (name: string) => `„${name}“ wurde seit dem letzten Öffnen oder Speichern außerhalb von EdenText geändert. Trotzdem überschreiben? Andernfalls wird das Dokument unter einem neuen Namen gespeichert.`,
+    fileChangedElsewhere: (name: string) => `„${name}“ wurde seit dem letzten Öffnen oder Speichern außerhalb von Nthuse geändert. Trotzdem überschreiben? Andernfalls wird das Dokument unter einem neuen Namen gespeichert.`,
     scriptBlocked: 'Ein Teil der App konnte nicht geladen werden, weil ein Skriptblocker (uBlock Origin, NoScript, strenger Schutzmodus) ihn blockiert. Bitte diese Seite zulassen und erneut versuchen.',
-    appUpdated: 'EdenText wurde aktualisiert, seit dieser Tab geöffnet ist, und dieser Teil der alten Version ist nicht mehr verfügbar. Bitte die Seite neu laden. Ist das automatische Speichern aus, gehen dabei Änderungen verloren, die nicht in einer Datei gespeichert sind.',
+    appUpdated: 'Nthuse wurde aktualisiert, seit dieser Tab geöffnet ist, und dieser Teil der alten Version ist nicht mehr verfügbar. Bitte die Seite neu laden. Ist das automatische Speichern aus, gehen dabei Änderungen verloren, die nicht in einer Datei gespeichert sind.',
     couldNotLoadGrammar: 'Die Grammatikprüfung konnte nicht geladen werden.',
     couldNotLoadThesaurus: 'Die Synonymliste konnte nicht geladen werden.',
     couldNotLoadDictionary: (language: string) =>

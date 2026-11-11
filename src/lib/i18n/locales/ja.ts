@@ -856,7 +856,7 @@ const ja: Messages = {
     restartNumbering: '番号を振り直す',
   },
   about: {
-    label: 'EdenText について',
+    label: 'Nthuse について',
     tagline: '本格的なワープロをブラウザーで',
     points: ['無料 · オープンソース · Private by Design'],
     version: (v: string) => `バージョン ${v}`,
@@ -1460,9 +1460,9 @@ const ja: Messages = {
     chooseFormat: 'どの形式で保存しますか?',
     saveDocument: '文書を保存',
     couldNotSave: 'このファイルを保存できませんでした。',
-    fileChangedElsewhere: (name: string) => `「${name}」は、最後に開いた、または保存した後に EdenText 以外で変更されています。それでも上書きしますか? 上書きしない場合は、新しい名前で保存されます。`,
+    fileChangedElsewhere: (name: string) => `「${name}」は、最後に開いた、または保存した後に Nthuse 以外で変更されています。それでも上書きしますか? 上書きしない場合は、新しい名前で保存されます。`,
     scriptBlocked: 'アプリの一部を読み込めませんでした。スクリプト ブロッカー (uBlock Origin、NoScript、厳格なプライバシー モードなど) がブロックしています。このサイトを許可して、もう一度お試しください。',
-    appUpdated: 'このタブを開いた後に EdenText が更新され、旧バージョンのこの部分は利用できなくなりました。ページを再読み込みしてください。自動保存がオフの場合、ファイルに保存していない変更は再読み込みで失われます。',
+    appUpdated: 'このタブを開いた後に Nthuse が更新され、旧バージョンのこの部分は利用できなくなりました。ページを再読み込みしてください。自動保存がオフの場合、ファイルに保存していない変更は再読み込みで失われます。',
     couldNotLoadGrammar: '文法チェックを読み込めませんでした。',
     couldNotLoadThesaurus: '類義語の一覧を読み込めませんでした。',
     couldNotLoadDictionary: (language: string) =>

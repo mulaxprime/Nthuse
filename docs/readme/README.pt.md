@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="../../public/favicon.svg" width="80" alt="">
+  <img src="../../public/nthuse-icon.svg" width="80" alt="">
 </p>
 
 <h1 align="center">
-  <img src="../../public/EdenText.png" height="40" alt="EdenText">
+  <img src="../../public/Nthuse.svg" height="40" alt="Nthuse">
 </h1>
 
 <p align="center">
@@ -12,14 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/stffnb/edentext/actions/workflows/ci.yml"><img src="https://github.com/stffnb/edentext/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/mulaxprime/Nthuse/actions/workflows/ci.yml"><img src="https://github.com/mulaxprime/Nthuse/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="Licença: AGPL-3.0"></a>
-  <a href="../../CHANGELOG.md"><img src="https://img.shields.io/github/package-json/v/stffnb/edentext" alt="Versão"></a>
+  <a href="../../CHANGELOG.md"><img src="https://img.shields.io/github/package-json/v/mulaxprime/Nthuse" alt="Versão"></a>
   <img src="https://img.shields.io/badge/status-beta-orange" alt="Estado: beta">
 </p>
 
 <p align="center">
-  <a href="https://edentext.app"><strong>▶ Abrir o EdenText</strong></a>
+  <a href="https://github.com/mulaxprime/Nthuse"><strong>Nthuse — fork do EdenText, criado por Steffen Becker</strong></a>
 </p>
 
 <p align="center">
@@ -28,29 +28,29 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../hero-dark.webp">
-  <img src="../hero-light.webp" alt="O EdenText a editar um boletim em duas colunas, com as funcionalidades assinaladas">
+  <img src="../hero-light.webp" alt="O Nthuse a editar um boletim em duas colunas, com as funcionalidades assinaladas">
 </picture>
 
 ---
 
-O EdenText é um processador de texto poderoso que funciona no navegador, das notas rápidas a livros inteiros. Sem servidor nem conta: tudo é processado localmente e os documentos nunca saem do computador. Basta abrir a ligação, ou instalar o EdenText como aplicação e trabalhar offline. Na maioria dos idiomas, a primeira transferência é de cerca de 2 MB; os dicionários e os tipos de letra são carregados quando são precisos[^1]. A interface está disponível em inglês, alemão, espanhol, francês, italiano, português, grego, russo, ucraniano, japonês e chinês (simplificado e tradicional).
+O Nthuse é um processador de texto poderoso que funciona no navegador, das notas rápidas a livros inteiros. Sem servidor nem conta: tudo é processado localmente e os documentos nunca saem do computador. Basta abrir a ligação, ou instalar o Nthuse como aplicação e trabalhar offline. Na maioria dos idiomas, a primeira transferência é de cerca de 2 MB; os dicionários e os tipos de letra são carregados quando são precisos[^1]. A interface está disponível em inglês, alemão, espanhol, francês, italiano, português, grego, russo, ucraniano, japonês e chinês (simplificado e tradicional).
 
 > [!NOTE]
-> O EdenText ainda está em **beta** e em desenvolvimento ativo. Testes e verificações de
+> O Nthuse ainda está em **beta** e em desenvolvimento ativo. Testes e verificações de
 > ida e volta confirmam o funcionamento, mas nesta fase não é possível excluir erros, por
 > isso guarde cópias de segurança dos documentos importantes. O navegador guarda também as
 > três últimas versões do documento aberto, para o caso de este não abrir.
 >
 > **Encontrou um erro, ou um documento não aparece como devia?**
-> [Abra uma issue](https://github.com/stffnb/edentext/issues): cada relato ajuda.
-> Interessam-nos sobretudo documentos que no EdenText aparecem de forma diferente do Word,
+> [Abra uma issue](https://github.com/mulaxprime/Nthuse/issues): cada relato ajuda.
+> Interessam-nos sobretudo documentos que no Nthuse aparecem de forma diferente do Word,
 > do LibreOffice ou do WPS Office: anexe o ficheiro (ou uma cópia reduzida) e ele passa a
 > ser um caso de teste.
 
-<a href="https://edentext.app"><picture>
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="../showcase/thesis-dark.png">
-  <img src="../showcase/thesis.png" alt="O EdenText a editar uma tese: capítulos numerados, fórmulas e um cabeçalho de página">
-</picture></a>
+  <img src="../showcase/thesis.png" alt="O Nthuse a editar uma tese: capítulos numerados, fórmulas e um cabeçalho de página">
+</picture>
 
 ## Funcionalidades
 
@@ -74,7 +74,7 @@ O EdenText é um processador de texto poderoso que funciona no navegador, das no
   verificação gramatical (inglês)
 - **Assistente de IA opcional** — com um fornecedor à escolha ou um modelo local; responde
   a perguntas sobre o documento e edita-o através de alterações registadas. Pode ser desligado;
-  os pedidos vão diretamente para o fornecedor, sem passar por um servidor do EdenText
+  os pedidos vão diretamente para o fornecedor, sem passar por um servidor do Nthuse
 - **Private by Design** — os documentos nunca saem do computador e tudo é
   processado localmente; instalado como aplicação, funciona offline. O editor em si não envia nada, a não ser para o fornecedor escolhido quando o assistente de IA está ligado.
   Os documentos são guardados automaticamente no navegador; em «Documentos recentes» pode
@@ -85,13 +85,13 @@ O EdenText é um processador de texto poderoso que funciona no navegador, das no
   nos outros casos, cada gravação é uma transferência. Para escolher o local, ative nas
   definições do navegador a opção de perguntar onde guardar cada ficheiro
 
-Os pontos em que o navegador impede o EdenText de ficar exatamente igual ao Word ou ao
+Os pontos em que o navegador impede o Nthuse de ficar exatamente igual ao Word ou ao
 LibreOffice estão descritos em [Known limitations](../../CHANGELOG.md#known-limitations) (em inglês).
 
 ## Galeria
 
 Os documentos destas imagens estão em [`docs/showcase/`](../showcase/) em `.odt` e
-`.docx`, prontos a abrir no EdenText, no LibreOffice ou no Word. São gerados por
+`.docx`, prontos a abrir no Nthuse, no LibreOffice ou no Word. São gerados por
 `scripts/showcase/run.mjs`; as fotografias são da NASA e o livro é de Lewis Carroll,
 ambos do domínio público.
 
@@ -136,8 +136,9 @@ Feito com Svelte 5, TypeScript, Vite e TipTap 3 (ProseMirror).
 
 ## Alojamento próprio
 
-O EdenText não precisa de backend nem guarda nada no servidor; os documentos ficam no
-navegador. Para cada versão é publicada uma imagem de contentor (amd64 e arm64):
+O Nthuse não precisa de backend nem guarda nada no servidor; os documentos ficam no
+navegador. As imagens de contentor e os arquivos de versão abaixo pertencem ao projeto
+upstream EdenText e mantêm os identificadores originais:
 
 ```bash
 docker run -p 8080:80 ghcr.io/stffnb/edentext
@@ -154,20 +155,20 @@ a pasta. Os separadores abertos antes da atualização continuam a carregar os f
 sua versão até serem recarregados. O servidor deve responder aos ficheiros em falta com
 404 e não com `index.html`, para que esses separadores possam pedir para ser recarregados.
 
-Recomendamos disponibilizar o EdenText por HTTPS. Por HTTP simples o editor também
+Recomendamos disponibilizar o Nthuse por HTTPS. Por HTTP simples o editor também
 funciona, mas os navegadores desativam então algumas funções: o uso offline, a instalação
 como aplicação, guardar diretamente no ficheiro aberto (em vez disso, é transferido) e os
 botões de copiar. Em localhost tudo funciona como com HTTPS.
 
-Em [edentext.app](https://edentext.app) há uma versão alojada no GitHub Pages, disponível
-livremente para todos (conta as visitas de forma anónima com o GoatCounter, alojado na UE,
+A versão original do EdenText está alojada no GitHub Pages e disponível gratuitamente em
+[edentext.app](https://edentext.app) (conta as visitas de forma anónima com o GoatCounter, alojado na UE,
 sem cookies nem endereços IP guardados; a aplicação para computador, a imagem de
 contentor, a transferência da versão e as compilações próprias não contêm qualquer
 contador).
 
 ## Incorporação
 
-Outra aplicação web pode mostrar o EdenText num iframe e gerir ela própria o documento.
+Outra aplicação web pode mostrar o Nthuse num iframe e gerir ela própria o documento.
 Com `?embed=1`, o editor dispensa a sua própria gestão de ficheiros. O auxiliar `embed.js`,
 disponibilizado por cada instância, carrega ficheiros e devolve-os em ODT, DOCX ou PDF; veja
 [docs/architecture/embed.md](../../docs/architecture/embed.md).
@@ -192,7 +193,7 @@ flowchart TD
   Layout --> Render[Páginas editáveis no navegador]
 ```
 
-O EdenText funciona inteiramente no navegador: `App.svelte` monta a interface à volta do
+O Nthuse funciona inteiramente no navegador: `App.svelte` monta a interface à volta do
 modelo de documento do TipTap e das suas extensões. Os estilos e a paginação transformam
 esse modelo em páginas editáveis; o armazenamento guarda o estado local e as cópias de
 recuperação. A importação e a exportação convertem o mesmo modelo para ODT e DOCX, e as
@@ -231,8 +232,10 @@ Copyright © 2026 Steffen Becker · Feito na Alemanha
 Os tipos de letra e os dados linguísticos incluídos mantêm as suas próprias licenças: veja
 [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md).
 
-*O EdenText é um projeto independente, sem ligação à Microsoft nem à The Document
-Foundation. `.docx` e `.odt` são suportados por razões de interoperabilidade.*
+*O Nthuse é uma modificação do EdenText, criado originalmente por Steffen Becker.
+O projeto original está em [github.com/stffnb/edentext](https://github.com/stffnb/edentext).
+Nem o Nthuse nem o EdenText têm ligação à Microsoft ou à The Document Foundation.
+`.docx` e `.odt` são suportados por razões de interoperabilidade.*
 
 *Esta é uma tradução do [README](../../README.md) em inglês; em caso de divergência, prevalece a versão inglesa.*
 

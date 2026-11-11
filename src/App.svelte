@@ -438,7 +438,8 @@
   // untitled one keeps the bare app name, which search engines show for the site.
   $effect(() => {
     const name = documentName.trim() || namePlaceholder;
-    document.title = name === t().app.untitled ? 'EdenText' : `${name} – EdenText`;
+    const appName = embedded ? 'EdenText' : 'Nthuse';
+    document.title = name === t().app.untitled ? appName : `${name} – ${appName}`;
   });
 
   function suggestedFilename(json: TiptapNode): string {
@@ -1923,7 +1924,7 @@
   <header class:expanded={toolbarExpanded}>
     {#if !whiteLabel}
     <button class="logo-btn" data-cmd="about" onclick={() => (aboutOpen = true)} aria-label={t().about.label} title={t().about.label}>
-      <img src="EdenText.png" alt="EdenText" class="app-logo" />
+      <img src={embedded ? 'EdenText.png' : 'Nthuse.svg'} alt={embedded ? 'EdenText' : 'Nthuse'} class="app-logo" />
     </button>
     {/if}
     <Toolbar editor={activeEditor} tick={activeTick} onManageStyles={openStyleManager} scripts={numberingScripts(documentLanguage, documentLanguageOther, locale())} />

@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="../../public/favicon.svg" width="80" alt="">
+  <img src="../../public/nthuse-icon.svg" width="80" alt="">
 </p>
 
 <h1 align="center">
-  <img src="../../public/EdenText.png" height="40" alt="EdenText">
+  <img src="../../public/Nthuse.svg" height="40" alt="Nthuse">
 </h1>
 
 <p align="center">
@@ -12,14 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/stffnb/edentext/actions/workflows/ci.yml"><img src="https://github.com/stffnb/edentext/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/mulaxprime/Nthuse/actions/workflows/ci.yml"><img src="https://github.com/mulaxprime/Nthuse/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="许可证：AGPL-3.0"></a>
-  <a href="../../CHANGELOG.md"><img src="https://img.shields.io/github/package-json/v/stffnb/edentext" alt="版本"></a>
+  <a href="../../CHANGELOG.md"><img src="https://img.shields.io/github/package-json/v/mulaxprime/Nthuse" alt="版本"></a>
   <img src="https://img.shields.io/badge/status-beta-orange" alt="状态：测试版">
 </p>
 
 <p align="center">
-  <a href="https://edentext.app"><strong>▶ 打开 EdenText</strong></a>
+  <a href="https://github.com/mulaxprime/Nthuse"><strong>Nthuse — Steffen Becker 创建的 EdenText 修改版</strong></a>
 </p>
 
 <p align="center">
@@ -28,27 +28,27 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../hero-dark.webp">
-  <img src="../hero-light.webp" alt="EdenText 正在编辑一份双栏简报，图中标注了各项功能">
+  <img src="../hero-light.webp" alt="Nthuse 正在编辑一份双栏简报，图中标注了各项功能">
 </picture>
 
 ---
 
-EdenText 是一款基于网页、功能强大的文字处理软件，从随手笔记到整本书籍都能胜任。无需服务器，无需账号——所有处理都在本地完成，文档绝不会离开你的电脑。打开网址即可使用，也可以安装成应用离线使用。大多数语言首次打开需下载约 2 MB，词典和字体按需加载[^1]。界面提供英语、德语、西班牙语、法语、意大利语、葡萄牙语、希腊语、俄语、乌克兰语、日语和中文（简体与繁体）。
+Nthuse 是一款基于网页、功能强大的文字处理软件，从随手笔记到整本书籍都能胜任。无需服务器，无需账号——所有处理都在本地完成，文档绝不会离开你的电脑。打开网址即可使用，也可以安装成应用离线使用。大多数语言首次打开需下载约 2 MB，词典和字体按需加载[^1]。界面提供英语、德语、西班牙语、法语、意大利语、葡萄牙语、希腊语、俄语、乌克兰语、日语和中文（简体与繁体）。
 
 > [!NOTE]
-> EdenText 目前还是 **beta** 版，仍在持续开发中。测试和往返转换检查
+> Nthuse 目前还是 **beta** 版，仍在持续开发中。测试和往返转换检查
 > 会验证各项功能，但现阶段仍不能排除 bug，重要文档请自行备份。另外，浏览器会
 > 保留当前文档最近的三个版本，万一文档打不开，可以从中恢复。
 >
 > **发现了问题，或者文档显示不正确？** 欢迎
-> [提 issue](https://github.com/stffnb/edentext/issues)，每条反馈都很有帮助。
-> 尤其欢迎在 EdenText 里显示得和 Word、LibreOffice 或 WPS Office 不一样的文档：
+> [提 issue](https://github.com/mulaxprime/Nthuse/issues)，每条反馈都很有帮助。
+> 尤其欢迎在 Nthuse 里显示得和 Word、LibreOffice 或 WPS Office 不一样的文档：
 > 附上文件（或删减后的副本），它就会变成一个测试用例。
 
-<a href="https://edentext.app"><picture>
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="../showcase/thesis-dark.png">
-  <img src="../showcase/thesis.png" alt="EdenText 正在编辑一篇论文：带编号的章节、公式和页眉">
-</picture></a>
+  <img src="../showcase/thesis.png" alt="Nthuse 正在编辑一篇论文：带编号的章节、公式和页眉">
+</picture>
 
 ## 功能
 
@@ -65,7 +65,7 @@ EdenText 是一款基于网页、功能强大的文字处理软件，从随手�
   （英语、德语、西班牙语、法语、意大利语、葡萄牙语、希腊语、俄语和乌克兰语），同义词
   （以上除希腊语外的所有语言），语法检查（英语）
 - **可选的 AI 助手**——使用你自己的服务提供商或本地模型；回答关于文档的问题，并以修订
-  的形式编辑文档。可以关闭；请求直接发送给服务提供商，不经过 EdenText 服务器
+  的形式编辑文档。可以关闭；请求直接发送给服务提供商，不经过 Nthuse 服务器
 - **隐私优先（Private by Design）**——文档绝不会离开你的电脑，所有处理均在本地完成；可安装为应用
   离线使用。编辑器本身不发送任何内容，只有开启 AI 助手后，才会把请求发给你选择的服务提供商。文档会自动
   保存在浏览器中；在“最近使用的文档”里可以设置已关闭的文档在下次启动时删除，或者干脆
@@ -80,7 +80,7 @@ EdenText 是一款基于网页、功能强大的文字处理软件，从随手�
 ## 展示
 
 这些图片背后的文档以 `.odt` 和 `.docx` 格式存放在 [`docs/showcase/`](../showcase/) 中，
-可直接在 EdenText、LibreOffice 或 Word 中打开。它们由 `scripts/showcase/run.mjs` 生成；
+可直接在 Nthuse、LibreOffice 或 Word 中打开。它们由 `scripts/showcase/run.mjs` 生成；
 照片来自 NASA，书籍为刘易斯·卡罗尔的作品，均属公有领域。
 
 <table>
@@ -123,8 +123,8 @@ cd desktop && npm install && npm start   # 基于同一构建的桌面应用
 
 ## 自行部署
 
-EdenText 不需要后端，也不在服务器上保存任何内容；文档始终留在浏览器中。
-每个发行版都会发布一个容器镜像（amd64 和 arm64）：
+Nthuse 不需要后端，也不在服务器上保存任何内容；文档始终留在浏览器中。
+以下容器镜像和发行档案来自上游 EdenText 项目，并保留其原有标识：
 
 ```bash
 docker run -p 8080:80 ghcr.io/stffnb/edentext
@@ -139,15 +139,15 @@ docker run -p 8080:80 ghcr.io/stffnb/edentext
 更新前打开的标签页在重新加载之前，会继续加载其所属版本的文件。
 服务器应对缺失的文件返回 404，而不是 `index.html`，这样这些标签页才能提示重新加载。
 
-建议通过 HTTPS 部署 EdenText。使用普通 HTTP 时编辑器也能运行，但浏览器会停用部分功能：
+建议通过 HTTPS 部署 Nthuse。使用普通 HTTP 时编辑器也能运行，但浏览器会停用部分功能：
 离线使用、安装为应用、直接保存回已打开的文件（改为下载）以及复制按钮。
 在 localhost 上，所有功能都与 HTTPS 下一样可用。
 
-[edentext.app](https://edentext.app) 上有一个托管在 GitHub Pages 的版本，所有人都可以免费使用（它用 GoatCounter 匿名统计访问量，托管于欧盟，不使用 Cookie，不保存 IP 地址；桌面版、容器镜像、发布下载包和自行构建的版本都不包含计数器）。
+EdenText 的原始网页版本托管在 GitHub Pages，可通过 [edentext.app](https://edentext.app) 免费使用（它用 GoatCounter 匿名统计访问量，托管于欧盟，不使用 Cookie，不保存 IP 地址；桌面版、容器镜像、发布下载包和自行构建的版本都不包含计数器）。
 
 ## 嵌入
 
-其他 Web 应用可以在 iframe 中显示 EdenText，并自行管理文档。使用 `?embed=1` 时，编辑器会隐藏自身的
+其他 Web 应用可以在 iframe 中显示 Nthuse，并自行管理文档。使用 `?embed=1` 时，编辑器会隐藏自身的
 文件管理。每个实例都提供辅助脚本 `embed.js`，用于加载文件，并以 ODT、DOCX 或 PDF 格式取回；详见
 [docs/architecture/embed.md](../../docs/architecture/embed.md)。宿主应用还可以设置界面语言、主题和强调色，并关闭 AI 助手。在嵌入模式下，编辑器会显示
 EdenText 徽标和“Powered by EdenText”标识，AGPL 条款要求保留二者（[NOTICE.md](../../NOTICE.md)），
@@ -168,7 +168,7 @@ flowchart TD
   Layout --> Render[可编辑的浏览器页面]
 ```
 
-EdenText 完全在浏览器中运行：`App.svelte` 围绕 TipTap 文档模型及其编辑器扩展构建界面。
+Nthuse 完全在浏览器中运行：`App.svelte` 围绕 TipTap 文档模型及其编辑器扩展构建界面。
 样式和排版将该模型转换为可编辑的页面；存储层保存本地状态和恢复副本。导入和导出
 在同一模型与 ODT、DOCX 之间进行转换，浏览器文件 API 负责保存或下载生成的文件。
 格式和排版的细节见[架构文档](../architecture/)（英文）。
@@ -203,7 +203,9 @@ Copyright © 2026 Steffen Becker · 德国制造
 [AGPL-3.0](../../LICENSE)，嵌入模式另有依据其第 7(b) 条的附加条款（[NOTICE.md](../../NOTICE.md)）。如果 AGPL 不适合你的用途，可以选择[商业许可证](../../LICENSE.commercial.md)。
 随附的字体和语言数据保留各自的许可证——参见 [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md)。
 
-*EdenText 是一个独立项目，与 Microsoft 或 The Document Foundation 无关。支持 `.docx`
+*Nthuse 是 Steffen Becker 最初创建的 EdenText 的修改版。原项目位于
+[github.com/stffnb/edentext](https://github.com/stffnb/edentext)。
+Nthuse 和 EdenText 均与 Microsoft 或 The Document Foundation 无关。支持 `.docx`
 和 `.odt` 是为了实现互操作性。*
 
 *本文为英文 [README](../../README.md) 的翻译；如有出入，以英文版为准。*

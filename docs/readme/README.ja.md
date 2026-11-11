@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="../../public/favicon.svg" width="80" alt="">
+  <img src="../../public/nthuse-icon.svg" width="80" alt="">
 </p>
 
 <h1 align="center">
-  <img src="../../public/EdenText.png" height="40" alt="EdenText">
+  <img src="../../public/Nthuse.svg" height="40" alt="Nthuse">
 </h1>
 
 <p align="center">
@@ -12,14 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/stffnb/edentext/actions/workflows/ci.yml"><img src="https://github.com/stffnb/edentext/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/mulaxprime/Nthuse/actions/workflows/ci.yml"><img src="https://github.com/mulaxprime/Nthuse/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="ライセンス: AGPL-3.0"></a>
-  <a href="../../CHANGELOG.md"><img src="https://img.shields.io/github/package-json/v/stffnb/edentext" alt="バージョン"></a>
+  <a href="../../CHANGELOG.md"><img src="https://img.shields.io/github/package-json/v/mulaxprime/Nthuse" alt="バージョン"></a>
   <img src="https://img.shields.io/badge/status-beta-orange" alt="ステータス: ベータ">
 </p>
 
 <p align="center">
-  <a href="https://edentext.app"><strong>▶ EdenText を開く</strong></a>
+  <a href="https://github.com/mulaxprime/Nthuse"><strong>Nthuse — Steffen Becker が作成した EdenText の改変版</strong></a>
 </p>
 
 <p align="center">
@@ -28,29 +28,29 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../hero-dark.webp">
-  <img src="../hero-light.webp" alt="2 段組みのニュースレターを編集中の EdenText。主な機能に印が付いている">
+  <img src="../hero-light.webp" alt="2 段組みのニュースレターを編集中の Nthuse。主な機能に印が付いている">
 </picture>
 
 ---
 
-EdenText はブラウザーで動く高機能なワープロです。ちょっとしたメモから一冊の本まで書けます。サーバーもアカウントも不要で、処理はすべてローカルで行われ、文書がパソコンの外に出ることはありません。リンクを開くだけで使えるほか、アプリとしてインストールすればオフラインでも使えます。ほとんどの言語で最初のダウンロードは約 2 MB で、辞書やフォントは必要になったときに読み込まれます[^1]。UI は英語、ドイツ語、スペイン語、フランス語、イタリア語、ポルトガル語、ギリシャ語、ロシア語、ウクライナ語、日本語、中国語（簡体字・繁体字）に対応しています。
+Nthuse はブラウザーで動く高機能なワープロです。ちょっとしたメモから一冊の本まで書けます。サーバーもアカウントも不要で、処理はすべてローカルで行われ、文書がパソコンの外に出ることはありません。リンクを開くだけで使えるほか、アプリとしてインストールすればオフラインでも使えます。ほとんどの言語で最初のダウンロードは約 2 MB で、辞書やフォントは必要になったときに読み込まれます[^1]。UI は英語、ドイツ語、スペイン語、フランス語、イタリア語、ポルトガル語、ギリシャ語、ロシア語、ウクライナ語、日本語、中国語（簡体字・繁体字）に対応しています。
 
 > [!NOTE]
-> EdenText はまだ**ベータ版**で、開発を続けています。テストとラウンドトリップ検証で
+> Nthuse はまだ**ベータ版**で、開発を続けています。テストとラウンドトリップ検証で
 > 動作を確認していますが、現段階ではバグがないとは言い切れません。大事な文書は
 > バックアップを取っておいてください。また、ブラウザーには開いている文書の直近 3 つの
 > 版が保存されるので、万一文書が開けなくなっても復元できます。
 >
 > **バグを見つけたり、文書が正しく表示されなかったりしたら**、
-> [issue を作成](https://github.com/stffnb/edentext/issues)してください。どんな報告でも
-> 助かります。特に、EdenText での表示が Word、LibreOffice、WPS Office と異なる文書は
+> [issue を作成](https://github.com/mulaxprime/Nthuse/issues)してください。どんな報告でも
+> 助かります。特に、Nthuse での表示が Word、LibreOffice、WPS Office と異なる文書は
 > 大歓迎です。ファイル（または内容を削ったコピー）を添付していただければ、テスト
 > ケースとして使わせていただきます。
 
-<a href="https://edentext.app"><picture>
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="../showcase/thesis-dark.png">
-  <img src="../showcase/thesis.png" alt="論文を編集中の EdenText。番号付きの章、数式、ヘッダーが見える">
-</picture></a>
+  <img src="../showcase/thesis.png" alt="論文を編集中の Nthuse。番号付きの章、数式、ヘッダーが見える">
+</picture>
 
 ## 機能
 
@@ -70,7 +70,7 @@ EdenText はブラウザーで動く高機能なワープロです。ちょっ�
   ロシア語、ウクライナ語）、類義語（このうちギリシャ語以外）、文法チェック（英語）
 - **オプションの AI アシスタント** — 好きなプロバイダーやローカルモデルを使えます。
   文書についての質問に答え、変更履歴付きで文書を編集します。オフにもでき、リクエスト
-  は EdenText のサーバーを経由せず、プロバイダーへ直接送られます
+  は Nthuse のサーバーを経由せず、プロバイダーへ直接送られます
 - **Private by Design（プライバシー重視の設計）** — 文書がパソコンの外に出ることはなく、処理はすべて
   ローカル。インストールすればオフラインでも動きます。エディター自体は何も送信
   しません。例外は AI アシスタントをオンにしたときで、そのときだけ選んだプロバイダー
@@ -83,13 +83,13 @@ EdenText はブラウザーで動く高機能なワープロです。ちょっ�
   ブラウザーの設定で「ダウンロード前に各ファイルの保存場所を確認する」をオンにして
   ください
 
-ブラウザーの制約で EdenText が Word や LibreOffice と完全には同じにならない点は、
+ブラウザーの制約で Nthuse が Word や LibreOffice と完全には同じにならない点は、
 [Known limitations](../../CHANGELOG.md#known-limitations)（英語）にまとめています。
 
 ## ギャラリー
 
 これらの画像の元になった文書は [`docs/showcase/`](../showcase/) に `.odt` と `.docx`
-で置いてあり、EdenText、LibreOffice、Word でそのまま開けます。`scripts/showcase/run.mjs`
+で置いてあり、Nthuse、LibreOffice、Word でそのまま開けます。`scripts/showcase/run.mjs`
 で生成しています。写真は NASA、書籍はルイス・キャロルのもので、どちらもパブリック
 ドメインです。
 
@@ -133,9 +133,10 @@ Svelte 5、TypeScript、Vite、TipTap 3（ProseMirror）で作られています
 
 ## セルフホスト
 
-EdenText はバックエンドを必要とせず、サーバーには何も保存しません。
+Nthuse はバックエンドを必要とせず、サーバーには何も保存しません。
 文書はブラウザーの中にとどまります。
-リリースごとにコンテナイメージ（amd64・arm64）を公開しています。
+以下のコンテナイメージとリリースアーカイブは、上流 EdenText プロジェクトのもので、
+元の識別子をそのまま使用しています。
 
 ```bash
 docker run -p 8080:80 ghcr.io/stffnb/edentext
@@ -152,16 +153,16 @@ Kubernetes 向けには、コミュニティが保守する Helm チャートが
 存在しないファイルへのリクエストには、`index.html` ではなく 404 を返すようにサーバーを設定してください。
 そうすれば、こうしたタブは再読み込みを促すことができます。
 
-EdenText は HTTPS で公開することをおすすめします。HTTP でもエディターは動作しますが、
+Nthuse は HTTPS で公開することをおすすめします。HTTP でもエディターは動作しますが、
 その場合はブラウザーが一部の機能を無効にします。使えなくなるのは、オフラインでの利用、アプリとしてのインストール、
 開いたファイルへの直接保存（代わりにダウンロードされます）、コピーボタンです。
 localhost では HTTPS と同じようにすべて使えます。
 
-GitHub Pages でホストしている版が [edentext.app](https://edentext.app) にあり、誰でも無料で使えます（GoatCounter で匿名にアクセス数を数えています。EU 内でホスト、Cookie なし、IP アドレスは保存しません。デスクトップ版、コンテナイメージ、リリースのダウンロード、自分でビルドした版にはカウンターは含まれません）。
+EdenText の元の Web 版は GitHub Pages でホストされ、[edentext.app](https://edentext.app) から誰でも無料で使えます（GoatCounter で匿名にアクセス数を数えています。EU 内でホスト、Cookie なし、IP アドレスは保存しません。デスクトップ版、コンテナイメージ、リリースのダウンロード、自分でビルドした版にはカウンターは含まれません）。
 
 ## 埋め込み
 
-他の Web アプリケーションは EdenText を iframe に表示し、文書を自ら管理できます。
+他の Web アプリケーションは Nthuse を iframe に表示し、文書を自ら管理できます。
 `?embed=1` を付けるとエディター自身のファイル管理が非表示になります。各インスタンスが配信する
 ヘルパー `embed.js` でファイルを読み込み、ODT・DOCX・PDF として受け取れます。詳しくは
 [docs/architecture/embed.md](../../docs/architecture/embed.md) を参照してください。ホスト側から言語、テーマ、アクセントカラーを指定し、AI アシスタントをオフにすることもできます。埋め込みモードでは
@@ -184,7 +185,7 @@ flowchart TD
   Layout --> Render[編集できるブラウザー上のページ]
 ```
 
-EdenText は完全にブラウザー内で動きます。`App.svelte` が TipTap の文書モデルとエディター
+Nthuse は完全にブラウザー内で動きます。`App.svelte` が TipTap の文書モデルとエディター
 拡張を中心に UI を組み立てます。スタイルとレイアウトがそのモデルを編集できるページに
 変え、ストレージ層がローカルの状態と復元用コピーを保持します。インポートとエクスポート
 は同じモデルを ODT や DOCX と相互に変換し、ブラウザーのファイル API が結果を保存または
@@ -223,8 +224,10 @@ Copyright © 2026 Steffen Becker · ドイツ製
 もあります。同梱のフォントと言語データにはそれぞれのライセンスが適用されます。詳しくは
 [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) をご覧ください。
 
-*EdenText は独立したプロジェクトで、Microsoft や The Document Foundation とは関係
-ありません。`.docx` と `.odt` には相互運用性のために対応しています。*
+*Nthuse は Steffen Becker が作成した EdenText の改変版です。
+オリジナルのプロジェクトは [github.com/stffnb/edentext](https://github.com/stffnb/edentext) にあります。
+Nthuse と EdenText は Microsoft や The Document Foundation とは関係ありません。
+`.docx` と `.odt` には相互運用性のために対応しています。*
 
 *これは英語版 [README](../../README.md) の翻訳です。内容に食い違いがある場合は英語版が優先されます。*
 

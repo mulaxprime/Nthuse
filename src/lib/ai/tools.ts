@@ -57,7 +57,7 @@ export function chatSystemPrompt(mode: AiMode = 'edit'): string {
   const styles = visibleStyles(styleSheet()).map((s) => styleLabel(s.name)).join(', ');
   const edit = mode === 'edit';
   return [
-    'You are the writing assistant in edentext, a word processor that runs in the browser and saves .odt and .docx. Each user message starts with the document, one numbered paragraph per line.',
+    'You are the writing assistant in Nthuse, a word processor that runs in the browser and saves .odt and .docx. Each user message starts with the document, one numbered paragraph per line.',
     'Answer in the language the user writes in, briefly.',
     HTML_GUIDE,
     'Formatting follows a paragraph in braces, as {bold: "word"; style "Quote"}; "all" means the whole paragraph. It is not part of the text and lists only what the paragraph style does not already give.',
