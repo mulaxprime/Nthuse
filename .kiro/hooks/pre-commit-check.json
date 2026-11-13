@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Pre-commit type check",
+      "trigger": "SessionStart",
+      "description": "Run svelte-check before commits to catch type errors early",
+      "action": {
+        "type": "agent",
+        "prompt": "Before committing, always run `npm run check` to ensure TypeScript type-checking passes. The project uses Svelte 5 (runes mode) and TypeScript."
+      }
+    }
+  ]
+}

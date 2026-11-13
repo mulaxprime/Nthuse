@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Read CLAUDE.md before editing source",
+      "trigger": "PreToolUse",
+      "description": "Remind to read the nearest CLAUDE.md and architecture docs before editing source files",
+      "matcher": "fs_write|str_replace|fs_append",
+      "action": {
+        "type": "agent",
+        "prompt": "Before writing to any file under src/, check whether the target directory has a CLAUDE.md. If it does, read it first. Also check whether a matching docs/architecture/ document exists for the topic being changed, and read it before proceeding. This follows the project rule in CLAUDE.md: \"Read the existing code and relevant local CLAUDE.md before changing files.\""
+      }
+    }
+  ]
+}

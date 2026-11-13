@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests after task",
+      "trigger": "PostTaskExec",
+      "description": "Run unit tests after completing a task",
+      "action": {
+        "type": "command",
+        "command": "cd /home/mulaxprime/nthuse_core && npm test 2>&1",
+        "timeout": 120
+      }
+    }
+  ]
+}

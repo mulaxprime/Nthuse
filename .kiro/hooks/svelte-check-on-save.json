@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Svelte type-check on save",
+      "trigger": "PostFileSave",
+      "description": "Run svelte-check after saving TypeScript or Svelte files",
+      "matcher": "\\\\.(ts|svelte|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "cd /home/mulaxprime/nthuse_core && npm run check 2>&1 | tail -20",
+        "timeout": 60
+      }
+    }
+  ]
+}
