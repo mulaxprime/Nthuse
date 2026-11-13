@@ -34,7 +34,7 @@ const pickSpellLanguage = async (scope, label) => {
 };
 
 try {
-  await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load' });
+  await page.goto(`http://localhost:${PORT}/#/word`, { waitUntil: 'load' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.tiptap', { timeout: 15_000 });
@@ -1560,7 +1560,7 @@ try {
   check(prefill === '/draft ', `Alt+I opens the chat with /draft (${JSON.stringify(prefill)})`);
 
   // A view showing a finished text drops a block nothing is left of; a recorded mark shows.
-  await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load' });
+  await page.goto(`http://localhost:${PORT}/#/word`, { waitUntil: 'load' });
   await page.waitForSelector('.tiptap');
   const seen = await page.evaluate(async () => {
     const editor = document.querySelector('.tiptap-host .tiptap').editor;

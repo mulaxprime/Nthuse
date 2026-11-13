@@ -16,6 +16,9 @@ let hostServer;
 try {
   // Boot on a clean profile.
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load' });
+  await page.waitForSelector('.workspace-card', { timeout: 15_000 });
+  check(await page.locator('.workspace-card').count() === 3, 'Nthuse home offers Word, Spreadsheet and Database');
+  await page.locator('.workspace-card').first().click();
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.tiptap', { timeout: 15_000 });

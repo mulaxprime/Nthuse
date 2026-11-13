@@ -18,6 +18,16 @@ v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain
 one at https://mozilla.org/MPL/2.0/. The Source Code Form of the table is
 src/lib/utils/shapePresets.json in EdenText's source repository; the original
 is https://git.libreoffice.org/core/+/refs/heads/master/oox/source/drawingml/customshapes/`,
+}, {
+  name: '@corbe30/fortune-excel acknowledgments',
+  license: 'MIT',
+  who: 'FortuneExcel contributors',
+  text: `FortuneExcel was authored by @Corbe30.
+
+FortuneExcel acknowledges the developers of FortuneSheetExcel:
+@wbfsa, @wpxp123456, @Dushusir, @xxxDeveloper and @mengshukeji.
+
+Export support: Orleans9 — https://blog.csdn.net/zinchliang/article/details/120262185`,
 }];
 
 // Read from disk, never through require: an export map that hides package.json

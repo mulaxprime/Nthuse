@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <strong>Full-featured word processor, right in the browser</strong><br>
+  <strong>Documents, spreadsheets and relational databases in one browser app</strong><br>
   Free · Open Source · Private by Design
 </p>
 
@@ -33,7 +33,7 @@
 
 ---
 
-Nthuse is a browser-based word processor for everything from quick notes to full-length books. It is a direct modification of EdenText, originally created by Steffen Becker; see the [original EdenText repository](https://github.com/stffnb/edentext). No server or account is required: processing runs locally and your documents stay on your computer. Install Nthuse as an app to work offline. For most languages the first download is about 2 MB; dictionaries and fonts load as needed[^1]. The interface comes in English, German, Spanish, French, Italian, Portuguese, Greek, Russian, Ukrainian, Japanese and Chinese (simplified and traditional).
+Nthuse brings three workspaces into one browser app: **Nthuse Word**, **Nthuse Spreadsheet** and **Nthuse Database**. Word is a direct modification of EdenText, originally created by Steffen Becker; see the [original EdenText repository](https://github.com/stffnb/edentext). No server or account is required: processing runs locally and your documents, workbooks and databases stay on your device. Install Nthuse as an app to work offline. Word's optional dictionaries and fonts load as needed[^1]. The Word interface comes in English, German, Spanish, French, Italian, Portuguese, Greek, Russian, Ukrainian, Japanese and Chinese (simplified and traditional).
 
 > [!NOTE]
 > Nthuse is still in **beta** and actively developed. Tests and round-trip
@@ -53,6 +53,10 @@ Nthuse is a browser-based word processor for everything from quick notes to full
 </picture>
 
 ## Features
+
+- **Nthuse Word** — page-layout word processing, ODT/DOCX import and export, PDF output, review tools and document recovery
+- **Nthuse Spreadsheet** — multi-sheet workbooks, cell editing and formulas, CSV/XLSX import and XLSX export
+- **Nthuse Database** — offline SQLite databases, table design, keys and relationships, real SQL queries, data-entry forms, report preview and PDF export
 
 - **Real page layout** — A4/Letter pages, margins, headers & footers, footnotes,
   columns, page and line numbering, watermarks; mirrored margins and chapters
@@ -182,23 +186,27 @@ to stay ([NOTICE.md](NOTICE.md)) and which only a white-label build under the
 
 ```mermaid
 flowchart TD
-  Browser[Browser: local, offline-capable app] --> App[App shell and Svelte UI]
-  App --> Editor[TipTap / ProseMirror editor]
-  Editor <--> Document[Structured document and editor extensions]
-  Document --> Layout[Styles, page layout, pagination and frames]
-  Document <--> Storage[localStorage: documents, settings and recovery copies]
-  Document <--> Interchange[ODT and DOCX import/export]
-  Interchange --> Files[Browser file APIs, downloads and templates]
-  Editor --> Tools[Spell check, grammar, formulas and review tools]
-  Layout --> Render[Editable browser pages]
+  Browser[Browser: local, offline-capable app] --> App[Single app shell and Svelte UI]
+  App --> Word[Nthuse Word]
+  App --> Spreadsheet[Nthuse Spreadsheet]
+  App --> Database[Nthuse Database]
+  Word --> Editor[TipTap / ProseMirror editor]
+  Editor <--> Document[Structured documents and page layout]
+  Document <--> WordStorage[Existing Word local storage]
+  Spreadsheet --> Sheet[FortuneSheet React workspace]
+  Sheet <--> SheetStorage[Separate workbook storage]
+  Database --> SQLite[SQLite WebAssembly]
+  SQLite <--> DatabaseStorage[Separate IndexedDB database files]
+  App --> PWA[Service worker and offline assets]
 ```
 
-Nthuse runs entirely in the browser: `App.svelte` composes the interface around
-the TipTap document model and its editor extensions. Styles and layout turn that
-model into editable pages; storage keeps local state and recovery copies. Import
-and export translate the same model to ODT and DOCX, while browser file APIs save
-or download the resulting files. See the [architecture guides](docs/architecture/)
-for format and layout invariants.
+Nthuse runs all three workspaces in one browser deployment. The existing Word editor
+still owns its TipTap model, page layout, ODT/DOCX interchange and document storage.
+Spreadsheet mounts FortuneSheet in a React island, and Database runs SQLite WebAssembly
+with an isolated IndexedDB catalog. A service worker caches the unified application for
+offline use. See the [architecture guides](docs/architecture/) for format and layout
+invariants and the [workspace integration notes](docs/architecture/nthuse-workspaces.md)
+for storage and reference-project decisions.
 
 ## Contributing
 

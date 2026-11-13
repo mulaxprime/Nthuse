@@ -26,7 +26,7 @@ export async function previewServer(port) {
     console.log('no dist/, building…');
     execSync('npm run build', { cwd: ROOT, stdio: 'inherit' });
   }
-  const proc = spawn('npm', ['run', 'preview', '--', '--port', String(port), '--strictPort'],
+  const proc = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(port), '--strictPort'],
     { cwd: ROOT, stdio: 'ignore', detached: true });
   for (let i = 0; i < 60; i++) {
     await new Promise((r) => setTimeout(r, 500));
@@ -40,7 +40,7 @@ export async function previewServer(port) {
 export async function devServer(port) {
   const up = () => fetch(`http://localhost:${port}/`).then(() => true).catch(() => false);
   if (await up()) return null;
-  const proc = spawn('npx', ['vite', '--port', String(port), '--strictPort'],
+  const proc = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(port), '--strictPort'],
     { cwd: ROOT, stdio: 'ignore', detached: true });
   for (let i = 0; i < 120 && !(await up()); i++) await new Promise((r) => setTimeout(r, 500));
   if (!(await up())) throw new Error('dev server did not start');
@@ -54,7 +54,10 @@ export async function openApp(port, opts = {}) {
   const engine = playwright[name];
   if (!engine) throw new Error(`unknown BROWSER "${name}": chromium, firefox or webkit`);
   const args = name === 'chromium' ? ['--no-sandbox'] : [];
-  const browser = await engine.launch({ executablePath: engine.executablePath(), args });
+  const browser = await engine.launch({
+    executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH ?? engine.executablePath(),
+    args,
+  });
   console.log(`engine: ${name} ${browser.version()}`);
   // No service worker: under one, WebKit's page.route misses the page's cross-origin fetches.
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, locale: 'en-US', serviceWorkers: 'block', ...opts });

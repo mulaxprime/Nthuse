@@ -519,7 +519,7 @@ const roundTrip = (bytes, ext) => ed(async ({ b64, ext }) => {
 }, { b64: Buffer.from(bytes).toString('base64'), ext });
 
 try {
-  await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load' });
+  await page.goto(`http://localhost:${PORT}/#/word`, { waitUntil: 'load' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.tiptap-host .tiptap', { timeout: 30_000 });
@@ -618,7 +618,7 @@ try {
       // it is a finding.
       if (!/Execution context was destroyed|promise was garbage collected/.test(err.message) || retried.has(run)) throw err;
       retried.add(run);
-      await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load' });
+      await page.goto(`http://localhost:${PORT}/#/word`, { waitUntil: 'load' });
       await page.evaluate(() => localStorage.clear());
       await page.reload({ waitUntil: 'load' });
       await page.waitForSelector('.tiptap-host .tiptap', { timeout: 30_000 });

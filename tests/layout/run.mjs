@@ -185,7 +185,7 @@ function lintLayout() {
 const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
 
 try {
-  await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load' });
+  await page.goto(`http://localhost:${PORT}/#/word`, { waitUntil: 'load' });
   await page.waitForSelector('.tiptap', { timeout: 30_000 });
   // The fuzz seeds, written by the app's own exporter in the page.
   mkdirSync(join(work, 'fuzz'), { recursive: true });

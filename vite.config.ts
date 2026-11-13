@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import pkg from './package.json' with { type: 'json' };
 
@@ -69,11 +70,26 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+// The service worker precaches both workspace entry chunks so they are available offline.
+function workspaceAssets(): Plugin {
+  return {
+    name: 'nthuse-workspace-assets',
+    generateBundle(_options, bundle) {
+      const assets = Object.keys(bundle).filter((file) => /^assets\/.*\.(?:js|css|ttf|woff2|wasm)$/.test(file));
+      this.emitFile({
+        type: 'asset',
+        fileName: 'nthuse-assets.json',
+        source: JSON.stringify(assets.map((file) => `./${file}`)),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // Relative asset URLs, so the same build works at the domain root and under a
   // subpath (GitHub Pages project site). sw.js and the manifest are relative too.
   base: './',
-  plugins: [svelte(), goatcounter(), contentSecurityPolicy()],
+  plugins: [svelte(), react(), goatcounter(), workspaceAssets(), contentSecurityPolicy()],
   // The browsers the bundle promises to parse in; the CI browser matrix runs the
   // engines behind them (docs/headless-testing.md).
   build: { target: 'baseline-widely-available' },
@@ -91,7 +107,7 @@ export default defineConfig({
   },
   // harper.js/binary resolves its wasm through new URL('…', import.meta.url); the
   // dep optimizer rewrites that and loses the asset.
-  optimizeDeps: { exclude: ['harper.js'] },
+  optimizeDeps: { exclude: ['harper.js'], include: ['@corbe30/fortune-excel'] },
   // flatpak-builder output is a whole rootfs with symlink loops (var/run → /run).
   server: { watch: { ignored: ['**/desktop/flatpak/**'] } },
   // Test-only config; never enters the production bundle (vitest is dev-only).

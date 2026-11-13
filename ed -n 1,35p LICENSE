@@ -1,0 +1,143 @@
+[1mdiff --git a/index.html b/index.html[m
+[1mindex 8dfb9464..10585473 100644[m
+[1m--- a/index.html[m
+[1m+++ b/index.html[m
+[36m@@ -3,26 +3,21 @@[m
+   <head>[m
+     <meta charset="UTF-8" />[m
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />[m
+[31m-    <title>EdenText</title>[m
+[32m+[m[32m    <title>Nthuse</title>[m
+     <meta[m
+       name="description"[m
+[31m-      content="EdenText is a web-based, powerful word processor for everything from quick notes to full-length books. No server, no account — your documents never leave your computer."[m
+[32m+[m[32m      content="Nthuse is a browser-based word processor for ODT and DOCX documents. No account or server: your documents stay on your device."[m
+     />[m
+[31m-    <link rel="canonical" href="https://edentext.app/" />[m
+     <meta property="og:type" content="website" />[m
+[31m-    <meta property="og:url" content="https://edentext.app/" />[m
+[31m-    <meta property="og:title" content="EdenText — Full-featured word processor, right in the browser" />[m
+[32m+[m[32m    <meta property="og:title" content="Nthuse — Word processing in your browser" />[m
+     <meta[m
+       property="og:description"[m
+[31m-      content="EdenText is a web-based, powerful word processor for everything from quick notes to full-length books. No server, no account — your documents never leave your computer."[m
+[32m+[m[32m      content="Nthuse is a browser-based word processor for ODT and DOCX documents. No account or server: your documents stay on your device."[m
+     />[m
+[31m-    <meta property="og:image" content="https://edentext.app/og-image.png" />[m
+[31m-    <meta property="og:image:width" content="1200" />[m
+[31m-    <meta property="og:image:height" content="630" />[m
+     <meta name="twitter:card" content="summary_large_image" />[m
+[31m-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />[m
+[32m+[m[32m    <link rel="icon" type="image/svg+xml" href="/nthuse-icon.svg" />[m
+     <link rel="manifest" href="/manifest.webmanifest" />[m
+[31m-    <link rel="apple-touch-icon" href="/icon-192.png" />[m
+[32m+[m[32m    <link rel="apple-touch-icon" sizes="180x180" href="/nthuse-icon-180.png" />[m
+     <meta name="theme-color" content="#e6e9eb" media="(prefers-color-scheme: light)" />[m
+     <meta name="theme-color" content="#2f2f31" media="(prefers-color-scheme: dark)" />[m
+     <!-- The saved theme's background and a hidden intro from the first paint, before the[m
+[36m@@ -46,14 +41,14 @@[m
+     <div id="app">[m
+       <!-- Static copy for crawlers and noscript; removed in main.ts before the app mounts. -->[m
+       <div id="static-intro">[m
+[31m-        <h1>EdenText — free word processor in your browser</h1>[m
+[32m+[m[32m        <h1>Nthuse — free word processor in your browser</h1>[m
+         <p>[m
+[31m-          EdenText is a web-based, powerful word processor for everything from quick notes to[m
+[32m+[m[32m          Nthuse is a web-based, powerful word processor for everything from quick notes to[m
+           full-length books. No server, no account — your documents never leave your computer.[m
+           It opens and saves real <code>.odt</code> and <code>.docx</code> files, works offline[m
+           as a slim browser app, and is free and open source.[m
+         </p>[m
+[31m-        <p><a href="https://github.com/stffnb/edentext">Source code on GitHub</a></p>[m
+[32m+[m[32m        <p><a href="https://github.com/mulaxprime/Nthuse">Source code on GitHub</a></p>[m
+       </div>[m
+     </div>[m
+     <script type="module" src="/src/main.ts"></script>[m
+[1mdiff --git a/public/licenses.txt b/public/licenses.txt[m
+[1mindex aa1c8c94..cb4546b4 100644[m
+[1m--- a/public/licenses.txt[m
+[1m+++ b/public/licenses.txt[m
+[36m@@ -1,8 +1,9 @@[m
+[31m-Third-party licenses bundled into EdenText[m
+[32m+[m[32mThird-party licenses bundled into Nthuse[m
+ ==========================================[m
+ [m
+[31m-EdenText itself is licensed under the AGPL-3.0-only; see the LICENSE file in the[m
+[31m-source repository (linked from the app's About dialog). The components below are[m
+[32m+[m[32mNthuse is a modified version of EdenText, originally created by Steffen Becker, and is[m
+[32m+[m[32mlicensed under the AGPL-3.0-only; see the LICENSE file in the source repository (linked[m
+[32m+[m[32mfrom the app's About dialog). The components below are[m
+ compiled into the application bundle and keep their own licenses, reproduced in[m
+ full. Fonts and language data carry their licenses beside them, under[m
+ /font-licenses/, /dictionaries/ and /thesaurus/.[m
+[1mdiff --git a/public/manifest.webmanifest b/public/manifest.webmanifest[m
+[1mindex 3948351c..f30a966b 100644[m
+[1m--- a/public/manifest.webmanifest[m
+[1m+++ b/public/manifest.webmanifest[m
+[36m@@ -1,7 +1,7 @@[m
+ {[m
+[31m-  "name": "EdenText",[m
+[31m-  "short_name": "EdenText",[m
+[31m-  "description": "A word processor that runs in the browser and saves .odt and .docx. No account, no server: the document never leaves the machine.",[m
+[32m+[m[32m  "name": "Nthuse",[m
+[32m+[m[32m  "short_name": "Nthuse",[m
+[32m+[m[32m  "description": "A browser-based word processor for ODT and DOCX documents. No account or server: documents stay on your device.",[m
+   "id": "./",[m
+   "start_url": "./",[m
+   "scope": "./",[m
+[36m@@ -11,10 +11,9 @@[m
+   "theme_color": "#52748b",[m
+   "categories": ["productivity", "utilities"],[m
+   "icons": [[m
+[31m-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },[m
+[31m-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },[m
+[31m-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },[m
+[31m-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }[m
+[32m+[m[32m    { "src": "nthuse-icon.svg", "sizes": "any", "type": "image/svg+xml" },[m
+[32m+[m[32m    { "src": "nthuse-icon-192.png", "sizes": "192x192", "type": "image/png" },[m
+[32m+[m[32m    { "src": "nthuse-icon-512.png", "sizes": "512x512", "type": "image/png" }[m
+   ],[m
+   "file_handlers": [[m
+     {[m
+[1mdiff --git a/public/sw.js b/public/sw.js[m
+[1mindex d83b785d..863f00e2 100644[m
+[1m--- a/public/sw.js[m
+[1m+++ b/public/sw.js[m
+[36m@@ -17,7 +17,16 @@[m [masync function precache(cache) {[m
+   await cache.put(SHELL, response.clone());[m
+   const html = await response.text();[m
+   const assets = [...html.matchAll(/(?:src|href)="(\.?\/assets\/[^"]+)"/g)].map((m) => m[1]);[m
+[31m-  await cache.addAll([...new Set(assets), './favicon.svg', './manifest.webmanifest']);[m
+[32m+[m[32m  await cache.addAll([[m
+[32m+[m[32m    ...new Set(assets),[m
+[32m+[m[32m    './favicon.svg',[m
+[32m+[m[32m    './nthuse-icon.svg',[m
+[32m+[m[32m    './nthuse-icon-180.png',[m
+[32m+[m[32m    './nthuse-icon-192.png',[m
+[32m+[m[32m    './nthuse-icon-512.png',[m
+[32m+[m[32m    './Nthuse.svg',[m
+[32m+[m[32m    './manifest.webmanifest',[m
+[32m+[m[32m  ]);[m
+ }[m
+ [m
+ self.addEventListener('install', (event) => {[m
+[1mdiff --git a/scripts/collect-licenses.mjs b/scripts/collect-licenses.mjs[m
+[1mindex 00940925..a601bc15 100644[m
+[1m--- a/scripts/collect-licenses.mjs[m
+[1m+++ b/scripts/collect-licenses.mjs[m
+[36m@@ -80,11 +80,12 @@[m [mfor (const name of [...(await resolveTree(roots))].sort()) {[m
+   (found_ ? found : missing).push(found_ ?? name);[m
+ }[m
+ [m
+[31m-const header = `Third-party licenses bundled into EdenText[m
+[32m+[m[32mconst header = `Third-party licenses bundled into Nthuse[m
+ ==========================================[m
+ [m
+[31m-EdenText itself is licensed under the AGPL-3.0-only; see the LICENSE file in the[m
+[31m-source repository (linked from the app's About dialog). The components below are[m
+[32m+[m[32mNthuse is a modified version of EdenText, originally created by Steffen Becker, and is[m
+[32m+[m[32mlicensed under the AGPL-3.0-only; see the LICENSE file in the source repository (linked[m
+[32m+[m[32mfrom the app's About dialog). The components below are[m
+ compiled into the application bundle and keep their own licenses, reproduced in[m
+ full. Fonts and language data carry their licenses beside them, under[m
+ /font-licenses/, /dictionaries/ and /thesaurus/.[m

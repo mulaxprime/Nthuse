@@ -2,7 +2,7 @@
 // localStorage/IndexedDB — so a cached shell is the whole working editor: dictionaries,
 // fonts and the WASM speller included, each kept the first time it is asked for.
 
-const CACHE = 'edentext-v4';
+const CACHE = 'nthuse-v2';
 // The entry document under one key, whichever path asked for it. Relative, so it
 // resolves against this script's own directory — the app root under any base path.
 const SHELL = './';
@@ -17,8 +17,10 @@ async function precache(cache) {
   await cache.put(SHELL, response.clone());
   const html = await response.text();
   const assets = [...html.matchAll(/(?:src|href)="(\.?\/assets\/[^"]+)"/g)].map((m) => m[1]);
+  const workspaceResponse = await fetch('./nthuse-assets.json', { cache: 'reload' });
+  const workspaceAssets = workspaceResponse.ok ? await workspaceResponse.json() : [];
   await cache.addAll([
-    ...new Set(assets),
+    ...new Set([...assets, ...workspaceAssets]),
     './favicon.svg',
     './nthuse-icon.svg',
     './nthuse-icon-180.png',
@@ -26,6 +28,10 @@ async function precache(cache) {
     './nthuse-icon-512.png',
     './Nthuse.svg',
     './manifest.webmanifest',
+    './dictionaries/en/en.aff',
+    './dictionaries/en/en.dic.txt',
+    './dictionaries/en-GB/en-GB.aff',
+    './dictionaries/en-GB/en-GB.dic.txt',
   ]);
 }
 
@@ -36,7 +42,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^(?:edentext-|nthuse-)/.test(k) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

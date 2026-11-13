@@ -11,14 +11,16 @@
     "url": "git+https://github.com/stffnb/edentext.git"
   },
   "scripts": {
-    "dev": "vite --host",
-    "build": "vite build",
+    "dev": "npm run prepare:spreadsheet && vite --host",
+    "build": "npm run prepare:spreadsheet && vite build",
+    "prepare:spreadsheet": "npm --prefix ../nthuse run prepare",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:lo": "vitest run tests/lo-roundtrip.test.ts tests/lo-fuzz.test.ts tests/lo-render-consistency.test.ts tests/lo-password.test.ts tests/lo-revisions.test.ts",
     "test:smoke": "node tests/smoke/run.mjs",
+    "test:workspaces": "node tests/workspaces/run.mjs",
     "test:dom": "node tests/dom/run.mjs",
     "test:layout": "node tests/layout/run.mjs",
     "test:monkey": "node tests/monkey/run.mjs",
@@ -30,6 +32,9 @@
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "@tsconfig/svelte": "^5.0.8",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.0",
     "dictionary-de": "^3.0.0",
     "dictionary-el": "^4.0.0",
@@ -49,6 +54,8 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "@corbe30/fortune-excel": "file:../nthuse",
+    "@fortune-sheet/react": "^1.0.4",
     "@noble/ciphers": "^2.4.0",
     "@noble/hashes": "^2.4.0",
     "@tiptap/core": "^3.33.0",
@@ -81,6 +88,9 @@
     "hunspell-asm": "^4.0.2",
     "jspdf": "^4.2.1",
     "odf-kit": "^0.14.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sql.js": "^1.14.2",
     "utif2": "^4.1.0"
   },
   "overrides": {

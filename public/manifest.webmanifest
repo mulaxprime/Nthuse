@@ -1,7 +1,7 @@
 {
   "name": "Nthuse",
   "short_name": "Nthuse",
-  "description": "A browser-based word processor for ODT and DOCX documents. No account or server: documents stay on your device.",
+  "description": "Student Word, Spreadsheet and Database workspaces. Work stays on your device.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -17,7 +17,7 @@
   ],
   "file_handlers": [
     {
-      "action": "./",
+      "action": "./#/word",
       "accept": {
         "application/vnd.oasis.opendocument.text": [".odt"],
         "application/vnd.oasis.opendocument.text-template": [".ott"],

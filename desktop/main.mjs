@@ -198,7 +198,7 @@ function createWindow(file) {
       { role: 'paste', label: paste, enabled: p.editFlags.canPaste }, { role: 'selectAll', label: selectAll },
     ]).popup({ window: win });
   });
-  void win.loadURL(`${ORIGIN}/index.html`);
+  void win.loadURL(`${ORIGIN}/index.html${file && DOC.test(file) ? '#/word' : ''}`);
   win.webContents.once('did-finish-load', () => checkForUpdate(win).catch(() => {}));
 }
 

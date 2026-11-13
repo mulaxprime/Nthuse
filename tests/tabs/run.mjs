@@ -4,7 +4,7 @@
 import { checker, previewServer, openApp } from '../browser.mjs';
 
 const PORT = +(process.env.TABS_PORT ?? 4183);
-const URL = `http://localhost:${PORT}/`;
+const URL = `http://localhost:${PORT}/#/word`;
 const { check, failures } = checker();
 const server = await previewServer(PORT);
 const { browser, page, pageErrors } = await openApp(PORT);
