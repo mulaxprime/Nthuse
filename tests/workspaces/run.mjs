@@ -158,7 +158,7 @@ try {
     delete window.__nthuseOriginalSetItem;
   });
 
-  const fixture = resolve(ROOT, '../nthuse/test/fixtures/xls_preview.xlsx');
+  const fixture = resolve(ROOT, 'packages/fortune-excel/test/fixtures/xls_preview.xlsx');
   await page.locator('.spreadsheet-workspace input[type="file"]').first().setInputFiles(fixture);
   await waitFor(() => document.querySelector('input[aria-label="Spreadsheet name"]')?.value === 'xls_preview', null, 20_000);
   check(await page.locator('[role="alert"].spreadsheet-feedback').count() === 0, 'FortuneExcel XLSX import completes without an error');
@@ -365,6 +365,7 @@ try {
   await page.getByRole('button', { name: 'Add field', exact: true }).click();
   check(await page.getByLabel('Rename Candidate').count() === 1,
     'Database creates a table and adds a required field');
+  await page.getByRole('button', { name: 'Datasheet View', exact: true }).click();
   await page.getByRole('button', { name: 'Add record', exact: true }).click();
   await page.locator('dialog.record-dialog').getByLabel('Candidate').fill('Mpho Kgosidintsi');
   await page.locator('dialog.record-dialog').getByRole('button', { name: 'Add record', exact: true }).click();
@@ -390,7 +391,7 @@ try {
 
   await page.getByRole('button', { name: 'External Data', exact: true }).click();
   const databaseDownload = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export .sqlite', exact: true }).click();
+  await page.getByRole('button', { name: 'Database .sqlite', exact: true }).click();
   const sqliteFile = await (await databaseDownload).path();
   await page.locator('input[aria-label="Import SQLite database"]').setInputFiles(sqliteFile);
   await page.waitForFunction(() => document.querySelector('.database-message')?.textContent?.includes('imported as a SQLite database'));
@@ -400,11 +401,38 @@ try {
     'Database exports and reimports the SQLite file with its relationships, query metadata and records');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const databasePhoneFits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth
-    && [...document.querySelectorAll('.studio-titlebar button,.studio-ribbon button,.studio-ribbon-tabs button')].every((button) => {
+  const databasePhoneFits = await page.evaluate(() => {
+    const tabs = document.querySelector('.studio-ribbon-tabs');
+    const ribbon = document.querySelector('.studio-ribbon');
+    const titlebarButtons = [...document.querySelectorAll('.studio-titlebar button')];
+    const ribbonButtons = [...document.querySelectorAll('.studio-ribbon button')];
+    const tabButtons = [...document.querySelectorAll('.studio-ribbon-tabs button')];
+    const canScrollLastControlIntoView = (scroller, lastControl) => {
+      if (!scroller || !lastControl) return false;
+      const previousScrollLeft = scroller.scrollLeft;
+      scroller.scrollLeft = scroller.scrollWidth;
+      const scrollerBox = scroller.getBoundingClientRect();
+      const controlBox = lastControl.getBoundingClientRect();
+      const reachable = scroller.scrollWidth > scroller.clientWidth
+        && ['auto', 'scroll'].includes(getComputedStyle(scroller).overflowX)
+        && controlBox.left >= scrollerBox.left - 1
+        && controlBox.right <= scrollerBox.right + 1;
+      scroller.scrollLeft = previousScrollLeft;
+      return reachable;
+    };
+    const titlebarControlsVisible = titlebarButtons.every((button) => {
       const box = button.getBoundingClientRect();
       return box.width >= 40 && box.left >= 0 && box.right <= window.innerWidth + 1;
-    }));
+    });
+    const ribbonCommandsUsable = ribbonButtons.every((button) => button.getBoundingClientRect().height >= 40);
+    const tabsUsable = tabButtons.every((button) => button.getBoundingClientRect().height >= 38);
+    return document.documentElement.scrollWidth <= window.innerWidth
+      && titlebarControlsVisible
+      && ribbonCommandsUsable
+      && tabsUsable
+      && canScrollLastControlIntoView(tabs, tabButtons.at(-1))
+      && canScrollLastControlIntoView(ribbon, ribbonButtons.at(-1));
+  });
   check(databasePhoneFits, 'Database navigation and project controls fit a phone viewport');
 
   await page.evaluate(() => navigator.serviceWorker.ready);

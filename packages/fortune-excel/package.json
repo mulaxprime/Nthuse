@@ -1,0 +1,42 @@
+{
+  "name": "@corbe30/fortune-excel",
+  "version": "2.3.5",
+  "description": "An Excel import/export import library for FortuneSheet",
+  "main": "dist/main.js",
+  "types": "dist/main.d.ts",
+  "keywords": [
+    "fortunesheet",
+    "spreadsheet",
+    "excel"
+  ],
+  "author": "shashankc1705@gmail.com",
+  "homepage": "https://corbe30.github.io/FortuneExcel",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Corbe30/FortuneExcel.git"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/file-saver": "^2.0.7",
+    "@types/lodash": "^4.17.24",
+    "@types/react": "^18.3.31",
+    "jsdom": "^26.1.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.10",
+    "exceljs": "^4.4.0",
+    "file-saver": "^2.0.5",
+    "jszip": "^3.10.1",
+    "lodash": "^4.17.21"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/transformExcelToFortune.xls_preview.test.js"
+  }
+}

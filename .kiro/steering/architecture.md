@@ -41,7 +41,7 @@ Key subsystems:
 
 ## Nthuse Spreadsheet
 
-Mounted as a React island (`src/lib/spreadsheet/WorkbookWorkspace.tsx`) using **FortuneSheet** and **FortuneExcel** from the sibling `../nthuse` project. FortuneSheet edits a live `data` matrix; persistence converts matrix cells to sparse `celldata` records.
+Mounted as a React island (`src/lib/spreadsheet/WorkbookWorkspace.tsx`) using **FortuneSheet** and the in-repository **FortuneExcel** workspace at `packages/fortune-excel`. FortuneSheet edits a live `data` matrix; persistence converts matrix cells to sparse `celldata` records.
 
 Storage key: `nthuse-spreadsheet-workbooks-v1`
 
@@ -75,4 +75,4 @@ The assistant sends nothing unless the user has configured an endpoint and model
 
 ## Build system
 
-`npm run dev` / `npm run build` run `npm --prefix ../nthuse run prepare` first to compile FortuneExcel. The Vite build outputs to `dist/`; the Docker image and Helm chart serve that folder.
+`npm run dev`, `npm run check`, and `npm run build` compile the in-repository FortuneExcel workspace first. The Vite build outputs to `dist/`; the Docker image and Helm chart serve that folder.

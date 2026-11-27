@@ -10,13 +10,17 @@
     "type": "git",
     "url": "git+https://github.com/stffnb/edentext.git"
   },
+  "workspaces": [
+    "packages/fortune-excel"
+  ],
   "scripts": {
     "dev": "npm run prepare:spreadsheet && vite --host",
     "build": "npm run prepare:spreadsheet && vite build",
-    "prepare:spreadsheet": "npm --prefix ../nthuse run prepare",
+    "prepare:spreadsheet": "npm run build --workspace=@corbe30/fortune-excel",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check": "npm run prepare:spreadsheet && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
+    "test:fortune-excel": "npm run test --workspace=@corbe30/fortune-excel",
     "test:watch": "vitest",
     "test:lo": "vitest run tests/lo-roundtrip.test.ts tests/lo-fuzz.test.ts tests/lo-render-consistency.test.ts tests/lo-password.test.ts tests/lo-revisions.test.ts",
     "test:smoke": "node tests/smoke/run.mjs",
@@ -54,7 +58,7 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "@corbe30/fortune-excel": "file:../nthuse",
+    "@corbe30/fortune-excel": "2.3.5",
     "@fortune-sheet/react": "^1.0.4",
     "@noble/ciphers": "^2.4.0",
     "@noble/hashes": "^2.4.0",

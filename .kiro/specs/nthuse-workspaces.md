@@ -50,8 +50,8 @@ Nthuse unifies three productivity workspaces — Word, Spreadsheet, and Database
 
 ### Build
 
-- [ ] `npm run dev` and `npm run build` automatically run `npm --prefix ../nthuse run prepare` before starting or building.
-- [ ] `nthuse_core` and `nthuse` must be sibling directories for the build to succeed.
+- [x] `npm run dev`, `npm run check`, and `npm run build` build the in-repository FortuneExcel workspace before starting, checking, or building.
+- [x] FortuneExcel is included in the Nthuse repository; installs and builds do not depend on a sibling checkout.
 
 ## Design
 
@@ -105,5 +105,5 @@ sql.js WASM (browser thread)
 - [ ] 11. Implement report designer with PDF export
 - [ ] 12. Implement Database SQLite file import/export
 - [ ] 13. Update service worker to precache all workspace chunks
-- [ ] 14. Update Vite build to run `npm --prefix ../nthuse run prepare` as a pre-build step
+- [x] 14. Update Vite build to run the in-repository FortuneExcel workspace build as a pre-build step
 - [ ] 15. Update embed contract to bypass workspace chooser with `?embed=1`

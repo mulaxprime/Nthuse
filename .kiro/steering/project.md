@@ -18,7 +18,7 @@ Nothing leaves the browser unless the user enables the optional AI assistant, wh
 | Build | Vite |
 | Rich-text editor | TipTap 3 (ProseMirror) |
 | ODF I/O | `odf-kit`, `fflate` |
-| Spreadsheet | FortuneSheet + FortuneExcel (React island, sibling `../nthuse` project) |
+| Spreadsheet | FortuneSheet + FortuneExcel (React island, local npm workspace at `packages/fortune-excel`) |
 | Database | `sql.js` (SQLite WASM) + IndexedDB |
 | Testing | Vitest (jsdom unit), Playwright-core (browser/smoke/layout legs) |
 | Desktop shell | Electron (in `desktop/`) |
@@ -45,9 +45,9 @@ charts/edentext/             Helm chart
 desktop/                     Electron shell
 ```
 
-## Sibling dependency
+## FortuneExcel workspace
 
-`nthuse_core` and `nthuse` (FortuneSheet/FortuneExcel wrapper) must sit as **sibling directories**. `npm run build` runs `npm --prefix ../nthuse run prepare` automatically before building.
+FortuneExcel is included as the `packages/fortune-excel` npm workspace. `npm run build` compiles it automatically before building the application.
 
 ## Key localStorage / IndexedDB keys
 
