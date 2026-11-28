@@ -410,3 +410,63 @@ Run the available workspace test:
 
 ```bash
 npm run test:workspaces
+
+## 13. Import and Export Standards
+
+- Preserve supported file formats.
+- Do not silently discard information.
+- Handle malformed or unsupported files with clear errors.
+- Keep import and export behaviour consistent where possible.
+- Preserve existing document and workbook data.
+- Test both successful and failure paths.
+- Check round-trip behaviour when applicable.
+- Do not claim full compatibility with a format based on one test file.
+
+See:
+
+`.kiro/steering/import-export.md`
+
+## 14. Commit Messages
+
+Use a clear subject line and a short body.
+
+- The subject line should describe the change.
+- Keep the full message to approximately eight lines or fewer.
+- Use short, precise bullet points for the body.
+- Put probes, measurements and detailed rationale in architecture documentation or the nearest `CLAUDE.md`, not commit messages.
+- Reference issues as `Refs #N` only.
+- Never use `Closes`, `Fixes` or `Resolves` in issue references.
+
+## 15. Document Names in the Repository
+
+- Never put a real-world document name in the repository or a commit message.
+- Describe the fix and measurement instead.
+- Do not use private student documents, personal records or identifying information as test fixtures.
+- Use safe sample files for tests and demonstrations.
+
+## 16. Architecture References
+
+| Topic | File |
+|---|---|
+| Overall application architecture | `.kiro/steering/architecture.md` |
+| Product purpose and boundaries | `.kiro/steering/project.md` |
+| Components, data flow, zoom, header/footer | `src/lib/components/CLAUDE.md`, `docs/architecture/components.md` |
+| Extensions, shortcuts, context menu, tracked changes | `src/lib/editor/CLAUDE.md`, `docs/architecture/review.md` |
+| ODF/DOCX export and sentinels | `src/lib/export/CLAUDE.md`, `docs/architecture/export.md` |
+| ODF/DOCX import and images | `src/lib/import/CLAUDE.md`, `docs/architecture/import.md` |
+| Styles | `src/lib/styles/CLAUDE.md`, `docs/architecture/styles.md` |
+| Local storage, margins, themes | `src/lib/storage/CLAUDE.md` |
+| UI languages | `src/lib/i18n/CLAUDE.md` |
+| AI assistant | `docs/architecture/ai.md`, `.kiro/steering/ai-assistant.md` |
+| Pagination and columns | `docs/architecture/pagination.md` |
+| Images, text boxes and wrapping | `docs/architecture/frames.md` |
+| Tables | `docs/architecture/tables.md` |
+| Formatting | `docs/architecture/formatting.md` |
+| Formulas | `docs/architecture/formulas.md` |
+| Footnotes and endnotes | `docs/architecture/notes.md` |
+| Password protection | `docs/architecture/encryption.md` |
+| Nthuse workspaces | `docs/architecture/nthuse-workspaces.md` |
+| Import and export | `.kiro/steering/import-export.md` |
+| Headless testing | `docs/headless-testing.md` |
+
+Before changing a subsystem, read its nearest architecture notes and follow the established implementation.
