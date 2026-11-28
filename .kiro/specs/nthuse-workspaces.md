@@ -8,7 +8,7 @@ This specification records the current implementation, storage contracts, routin
 
 **Important for Kiro:** This is an existing, substantially implemented application. Do not interpret completed tasks as requests to rebuild features. Preserve existing behavior and architecture. Before changing a completed feature, inspect its implementation and tests first.
 
-### Status definitions
+## Status definitions
 
 - [x] Implemented and supported by inspected source code or automated tests.
 - [ ] Not yet verified in this review. Inspect the implementation before deciding whether work is actually required.
@@ -57,7 +57,7 @@ This is source-level verification. It does not claim that opening a file through
 Electron file-open routing has been verified by inspecting the implementation:
 
 - `desktop/electron-builder.config.cjs` registers `.odt`, `.ott`, `.docx`, and `.dotx` file associations with their MIME types.
-- `desktop/main.mjs` accepts these four extensions and captures document paths from Windows/Linux command-line launches, macOS `open-file` events, and second-instance launches.
+- `desktop/main.mjs` accepts these four extensions and captures document paths from Windows/Linux command-line launches, macOS open-file events, and second-instance launches.
 - Supported document launches create a window routed directly to `#/word`.
 - The main process stores the pending file path per window and returns it through the `desktop:take-file` IPC handler.
 - `desktop/preload.cjs` exposes the IPC bridge to the renderer.
@@ -76,14 +76,99 @@ Each workspace must retain its own storage namespace. A workspace must never ove
 
 - [x] Word retains its existing `edentext-*` storage namespace.
 - [x] The workspace integration test confirms that editing a Word document does not create or overwrite the Spreadsheet and Database localStorage project keys.
-- [ ] Complete an audit of Word's localStorage and IndexedDB keys to verify isolation across every storage operation.
+- [x] Complete a source-level audit of Word's localStorage and IndexedDB storage paths to verify document scope and workspace isolation.
+
+#### Word storage audit — source-level findings
+
+The source audit reviewed Word's document-scope helper, localStorage usage, IndexedDB helper call sites, direct IndexedDB access, spell-check storage, and the existing document-scope tests.
+
+**Document-scoped storage**
+
+Word uses `docKey()` and `docStore` from `src/lib/storage/docScope.ts` to keep document data separate.
+
+- `docKey(name)` registers the key name and returns the original name for the first document, or appends `@<id>` for another document.
+- The document ID is held in sessionStorage, so a fresh browser tab gets its own document slot.
+- Document data is written through `docStore`, which uses localStorage in normal persistent mode and an in-memory store in volatile mode.
+- The body autosave record, document name and format, document properties, document language, page layout and formatting settings, header/footer zones, note settings, review settings, styles, and Word assistant conversation use document-scoped keys.
+- Word's snapshots and embedded-font databases also use document-specific database names through `docKey()`.
+
+**Word IndexedDB inventory**
+
+The source search found four production Word modules using the shared `openDb()` helper:
+
+1. `src/lib/storage/imageStore.ts`
+   - Uses the shared `edentext-images` database.
+   - Stores large document images using content-addressed keys.
+   - This database is intentionally shared across documents.
+   - Cleanup checks stored document references before removing image data.
+
+2. `src/lib/storage/snapshots.ts`
+   - Uses `docKey('edentext-snapshots')`.
+   - Keeps recovery snapshots in a document-specific database.
+
+3. `src/lib/storage/embeddedFontStore.ts`
+   - Uses `docKey('edentext-fonts')`.
+   - Stores embedded fonts in a document-specific database.
+
+4. `src/lib/storage/recentFiles.ts`
+   - Uses the app-wide `edentext-recent` database with the `handles` store.
+   - Recent filenames and timestamps are stored in `edentext-recent-files`.
+   - These records hold recent-file metadata and file handles, not document bodies.
+   - Recent-file persistence is skipped in volatile mode.
+
+The direct `indexedDB.open()` search found the Database workspace's `src/lib/database/sqlite.ts` call, the Word helper implementation, and test code. The Database workspace uses its own `nthuse-database-local-v1` database, separate from Word's stores.
+
+**Intentional app-wide Word settings**
+
+Not every Word preference belongs to one document. The following are intentionally shared at application/browser level:
+
+- Theme, accent, toolbar and view preferences, zoom, UI language, and date format.
+- User name, AutoCorrect, AutoText, word-completion settings, and the personal spelling dictionary.
+- Automatic language-detection preference.
+- Recent-file history and file handles.
+- The document-retention preference and document-tab tracking markers.
+
+The personal spelling dictionary uses `edentext-user-dictionary`. It is disabled when Word is in volatile mode. Automatic language detection stores only its app-wide off preference; detected paragraph verdicts are held in memory. The active document's spell-check language remains document-scoped.
+
+**Volatile storage behavior**
+
+- Embedded mode and the `store nothing` retention setting use volatile storage.
+- Document values are routed through an in-memory `docStore` rather than persistent localStorage.
+- Recent-file history, embedded-font persistence, personal dictionary, and word-completion persistence are also disabled or skipped where appropriate.
+- The retention setting is read at application startup, so a changed setting takes effect on the next start.
+
+**Tab behavior**
+
+Duplicating a browser tab also duplicates its sessionStorage. The duplicated tab therefore shares the same document ID and storage slot. This is an intentional behavior of the current design and is not equivalent to opening a fresh tab.
+
+**Existing automated test coverage**
+
+`tests/unit/doc-scope.test.ts` covers:
+
+- Document slot allocation for fresh tabs.
+- Document listing and deletion.
+- Removal of registered keys while preserving app-wide settings.
+- Pruning of unused and empty documents.
+- Retention behavior for closed and protected documents.
+- Volatile mode, including keeping document values in memory rather than localStorage.
+- Disabling personal dictionary and word-completion persistence when nothing is to be stored.
+
+`tests/workspaces/run.mjs` also checks that Word editing does not create or overwrite the Spreadsheet and Database localStorage project keys.
+
+**Verification limitation**
+
+The audit confirms the storage architecture by source inspection and identifies existing automated coverage. It does not claim that every storage module and every IndexedDB operation has an individual runtime isolation test. Add targeted regression tests when changing these storage paths.
+
+**Password-protection limitation**
+
+The Word browser autosave copy remains plain text even when the exported document is password-protected. Password protection applies to the saved file, not to the local browser copy. Do not describe the browser autosave as encrypted.
 
 ### Spreadsheet
 
 - [x] Spreadsheet stores workbooks under `nthuse-spreadsheet-workbooks-v1`.
 - [x] Workbook changes are persisted on the current device.
 - [x] Saved workbooks can be reopened.
-- [x] Spreadsheet persistence retains sparse `celldata` records so workbook contents survive a full-page reload.
+- [x] Spreadsheet persistence retains sparse celldata records so workbook contents survive a full-page reload.
 
 ### Database
 
@@ -99,10 +184,10 @@ The Spreadsheet workspace uses FortuneSheet for spreadsheet editing and the in-r
 
 ### Persistence
 
-- [x] FortuneSheet workbook edits are persisted as sparse `celldata` records.
+- [x] FortuneSheet workbook edits are persisted as sparse celldata records.
 - [x] Automatic saving and explicit Save are independent operations.
 - [x] Automatic saving does not falsely report that the user has explicitly saved.
-- [x] Explicit Save displays `Saved` only after the storage write succeeds.
+- [x] Explicit Save displays Saved only after the storage write succeeds.
 - [x] Storage failures display a failure status rather than a successful save message.
 - [x] Saved workbook content survives a full-page reload.
 
@@ -124,7 +209,7 @@ The Spreadsheet workspace uses FortuneSheet for spreadsheet editing and the in-r
 
 ## 5. Database workspace
 
-The Database workspace uses `sql.js`, which runs SQLite through WebAssembly in the browser.
+The Database workspace uses sql.js, which runs SQLite through WebAssembly in the browser.
 
 ### SQLite storage and schema
 
@@ -133,10 +218,10 @@ The Database workspace uses `sql.js`, which runs SQLite through WebAssembly in t
 - [x] Tables are real SQLite tables.
 - [x] Primary keys are enforced by SQLite.
 - [x] Unique fields are enforced by SQLite.
-- [x] Required fields use SQLite `NOT NULL` constraints where appropriate.
+- [x] Required fields use SQLite NOT NULL constraints where appropriate.
 - [x] Default values are represented in the SQLite schema.
 - [x] Numeric and yes/no fields receive type-related checks.
-- [x] Minimum and maximum field values generate SQLite `CHECK` constraints.
+- [x] Minimum and maximum field values generate SQLite CHECK constraints.
 - [x] Relationships generate real SQLite foreign-key constraints.
 - [x] One-to-one relationships enforce uniqueness on the related side.
 - [x] SQLite foreign-key checks run after project persistence.
@@ -167,7 +252,7 @@ Application metadata is stored in reserved SQLite tables:
 
 ### SQL learning area
 
-- [x] The SQL learning area accepts read-only `SELECT`, `WITH`, and `EXPLAIN` queries.
+- [x] The SQL learning area accepts read-only SELECT, WITH, and EXPLAIN queries.
 - [x] The read-only validator rejects write and schema-changing statements.
 - [x] SQL validation occurs before the application calls SQLite execution.
 - [x] The SQL learning area runs one statement at a time.
@@ -238,6 +323,10 @@ The Database model and SQLite tests are:
 
 `tests/database.test.ts`
 
+The Word document-scope tests are:
+
+`tests/unit/doc-scope.test.ts`
+
 The relevant implementation files include:
 
 - `src/lib/components/Nthuse.svelte`
@@ -253,11 +342,22 @@ The relevant implementation files include:
 - `desktop/main.mjs`
 - `desktop/preload.cjs`
 - `src/lib/storage/desktopFiles.ts`
+- `src/lib/storage/docScope.ts`
+- `src/lib/storage/autosave.ts`
+- `src/lib/storage/imageStore.ts`
+- `src/lib/storage/snapshots.ts`
+- `src/lib/storage/embeddedFontStore.ts`
+- `src/lib/storage/recentFiles.ts`
+- `src/lib/spell/controller.ts`
+- `src/lib/spell/detect.svelte.ts`
+- `src/lib/storage/CLAUDE.md`
 - `packages/fortune-excel/`
 
-The PWA file-handler source review confirms the manifest destination, accepted file extensions, `launchQueue` receiver, and import path into the Word editor. This was verified in source, not through a live operating-system file-opening test.
+The PWA file-handler source review confirms the manifest destination, accepted file extensions, launchQueue receiver, and import path into the Word editor. This was verified in source, not through a live operating-system file-opening test.
 
 The Electron source review confirms the file associations, accepted extensions, launch event handling, per-window pending file paths, IPC bridge, file-handle adapter, and Word import path. This was verified in source, not through a live packaged-installer test on every supported operating system.
+
+The Word storage source audit confirms the document-scoped key pattern, the intentional app-wide preference keys, the Word IndexedDB inventory, the separate Database IndexedDB catalog, and the shared image store. Existing document-scope tests cover allocation, deletion, pruning, retention, and volatile behavior. The audit does not claim a runtime test for every individual storage operation.
 
 The inspected integration test covers routing, local persistence, Spreadsheet import/export, database tables, queries, forms, reports, SQLite file import/export, phone-sized controls, and offline workspace access.
 
@@ -267,7 +367,6 @@ The Database tests cover CSV parsing, constraints, relationships, query generati
 
 These are the only items in this specification that remain open after this review:
 
-- [ ] Audit Word localStorage and IndexedDB isolation completely.
 - [ ] Verify the service worker's initial precache list includes every required lazy-workspace asset.
 - [ ] Verify English and British-English spell dictionary precaching.
 - [ ] Verify first-online-access caching for other dictionaries and thesaurus data.
@@ -276,13 +375,13 @@ Do not implement these blindly. Inspect the existing source and tests first. If 
 
 ## 10. Development rules
 
-1. Preserve the single-site, three-workspace architecture.
-2. Keep storage isolated between Word, Spreadsheet, and Database.
-3. Do not replace working workspace implementations with new ones.
-4. Do not introduce a server dependency for normal local document, workbook, or database editing.
-5. Preserve offline behavior after the necessary resources have been cached.
-6. Preserve the existing product name and Nthuse branding.
-7. Keep the SQLite implementation distinct from Microsoft Access. Do not claim `.accdb` compatibility.
-8. Add regression tests when changing routing, persistence, import/export, SQL validation, or offline behavior.
-9. Run the relevant tests and build checks after implementation changes.
-10. Update this specification when verified implementation status changes.
+- Preserve the single-site, three-workspace architecture.
+- Keep storage isolated between Word, Spreadsheet, and Database.
+- Do not replace working workspace implementations with new ones.
+- Do not introduce a server dependency for normal local document, workbook, or database editing.
+- Preserve offline behavior after the necessary resources have been cached.
+- Preserve the existing product name and Nthuse branding.
+- Keep the SQLite implementation distinct from Microsoft Access. Do not claim `.accdb` compatibility.
+- Add regression tests when changing routing, persistence, import/export, SQL validation, or offline behavior.
+- Run the relevant tests and build checks after implementation changes.
+- Update this specification when verified implementation status changes.
