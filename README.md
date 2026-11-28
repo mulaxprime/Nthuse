@@ -1,4 +1,3 @@
-
 <div align="center">
   <img src="public/nthuse-icon.svg" width="88" alt="Nthuse icon">
 
@@ -26,9 +25,9 @@ Nthuse is a mobile-first, offline-capable educational and productivity platform 
 
 It brings three practical computing workspaces together in one application:
 
-- **Nthuse Word** — create, edit and format documents.
-- **Nthuse Spreadsheet** — work with spreadsheets, data and formulas.
-- **Nthuse Database** — organise information using database tables and queries.
+- **Nthuse Word** — create, edit, format, import and export documents, use review tools, and export work as PDF.
+- **Nthuse Spreadsheet** — create multi-sheet workbooks, work with data and formulas, and import or export spreadsheet files.
+- **Nthuse Database** — design relational databases, organise records, build queries, create forms and reports, and work with SQLite database files.
 
 Nthuse aims to make practical computing tools accessible through phones and computers, giving students more opportunities to practise outside the school computer laboratory.
 
@@ -80,23 +79,44 @@ The purpose is the same for all these students: more opportunities to practise, 
 
 ### 1. Nthuse Word
 
-A document-editing workspace for creating, editing and formatting written work.
+A document-editing workspace built on TipTap and ProseMirror.
 
-It provides a place for students to practise working with documents and develop practical word-processing skills.
+Students can practise:
+
+- Creating, editing and formatting documents.
+- Working with paragraph, character, table and list styles.
+- Importing and exporting ODT/ODF and DOCX documents.
+- Exporting documents as PDF.
+- Using document review tools.
+
+The editor also includes optional AI assistance. When enabled and configured, AI edits can be applied as tracked changes so the user can review them.
 
 ### 2. Nthuse Spreadsheet
 
-A spreadsheet workspace for working with cells, multiple sheets, data and formulas.
+A spreadsheet workspace built with FortuneSheet and the in-repository FortuneExcel workspace.
 
-Students can practise entering information, organising data and performing calculations.
+Students can practise:
 
-CSV and XLSX file handling is included. Import behaviour is still undergoing further testing across devices and browsers.
+- Working with cells and multiple worksheets.
+- Entering, organising and calculating data with formulas.
+- Importing CSV and XLSX files.
+- Exporting workbooks as XLSX files.
+
+Spreadsheet file handling is included in the application. Import behaviour is still undergoing additional testing across devices and browsers; phone-specific testing is not yet complete.
 
 ### 3. Nthuse Database
 
-A database workspace built around SQLite WebAssembly.
+A relational database workspace powered by SQLite WebAssembly and IndexedDB.
 
-It is designed to help students practise organising information in tables, working with records and using database queries.
+Students can practise:
+
+- Designing tables and defining keys and relationships.
+- Adding and managing records.
+- Building queries with a visual query builder that generates parameterised SQL.
+- Learning and running read-only SQL statements such as `SELECT`, `WITH` and `EXPLAIN`.
+- Designing forms and reports.
+- Exporting reports as PDF.
+- Importing and exporting SQLite database files.
 
 All three workspaces are brought together inside one Nthuse application rather than being presented as separate products.
 
@@ -106,13 +126,26 @@ Nthuse is designed to support practical computing skills relevant to Botswana BG
 
 | Workspace | Practical learning area |
 |---|---|
-| Nthuse Word | Word processing and document formatting |
-| Nthuse Spreadsheet | Data entry, formulas and calculations |
-| Nthuse Database | Database tables, records and queries |
+| Nthuse Word | Word processing, document formatting and review |
+| Nthuse Spreadsheet | Data entry, worksheets, formulas and calculations |
+| Nthuse Database | Database design, tables, records, relationships and queries |
 
 These skills are relevant to Paper 1 practical preparation and the wider practical skills students develop through coursework and project work.
 
 Nthuse is an independent learning tool. It is not an official Botswana Examinations Council product and does not replace teachers, the official syllabus or access to a full computer laboratory.
+
+## Optional AI assistant
+
+Nthuse Word includes an optional AI assistant for users who want help while working with documents.
+
+- The user must configure an AI endpoint and model before using the assistant.
+- The assistant can be switched off.
+- It supports OpenAI-compatible and Anthropic-style request configurations.
+- AI requests go directly to the provider configured by the user; Nthuse does not operate an AI relay server.
+- When the assistant is used, relevant prompts and document content may be sent to that configured provider to provide context for the response.
+- AI-generated document edits are applied as tracked changes for review.
+
+The AI assistant is optional. The core Word, Spreadsheet and Database workspaces do not require an AI provider or API key.
 
 ## Mobile access and offline use
 
@@ -120,15 +153,13 @@ Nthuse is built as a Progressive Web App (PWA).
 
 A PWA is a website that can be installed on a supported device and opened from its home screen like an application.
 
-Nthuse uses a service worker to cache application resources needed for offline access. Its workspaces also use browser storage to keep local work on the device.
+Nthuse uses a service worker to cache the application shell and built resources needed for offline access. Its workspaces also use browser storage to keep local work on the device.
 
 This design allows students to reopen the application and continue using supported features without needing a continuous internet connection.
 
 ### Initial device testing
 
-Nthuse has been installed on a Tecno Android phone.
-
-An initial test confirmed that basic offline use works on that device. Further testing is still needed across devices, browsers and all workspace functions.
+Nthuse has been installed on a Tecno Android phone. An initial test confirmed that basic offline use works on that device. Further testing is still needed across devices, browsers and all workspace functions.
 
 Spreadsheet file import has not yet been fully verified on the phone.
 
@@ -143,23 +174,27 @@ Nthuse is one web application with a shared interface and three workspaces.
 | Part | Technology | Purpose |
 |---|---|---|
 | Main application | Svelte 5, TypeScript and Vite | Runs the application and its workspaces |
-| Word | TipTap and ProseMirror | Provides the document-editing foundation |
+| Word | TipTap 3 and ProseMirror | Provides the document-editing foundation |
+| Word file handling | odf-kit and fflate | Supports ODF-related document processing |
 | Spreadsheet | FortuneSheet and FortuneExcel | Provides spreadsheet editing and file handling |
-| Database | SQLite WebAssembly and IndexedDB | Runs the local database engine and stores database files |
-| Offline support | PWA and service worker | Caches application resources |
-| Deployment | Vercel | Hosts the public application |
+| Database | sql.js (SQLite WebAssembly) and IndexedDB | Runs the local database engine and stores database files |
+| AI assistant | Configurable OpenAI-compatible and Anthropic-style providers | Provides optional document assistance |
+| Offline support | PWA and service worker | Caches application resources for supported offline use |
+| Web deployment | Vercel | Hosts the public application |
+| Desktop shell | Electron | Provides a desktop application shell in the repository |
+| Container deployment | Docker and Helm | Provides container and Kubernetes deployment configuration |
 
 ### Local data storage
 
 The workspaces use browser storage on the device.
 
-- Word uses its document storage system.
-- Spreadsheet uses separate browser storage for workbooks.
-- Database uses SQLite WebAssembly with an IndexedDB catalogue for local database files.
+- Word uses its document storage system, including local browser storage.
+- Spreadsheet uses the `nthuse-spreadsheet-workbooks-v1` browser storage key.
+- Database uses SQLite WebAssembly with an IndexedDB catalogue named `nthuse-database-local-v1`.
 
 This means work is stored locally rather than automatically synchronised through a central Nthuse account.
 
-Clearing browser data may remove locally stored work, so important files should be backed up.
+Clearing browser data may remove locally stored work, so important files should be backed up. When the optional AI assistant is enabled, relevant prompts and document content may be sent to the AI provider selected by the user.
 
 ## Development
 
@@ -182,15 +217,15 @@ The production build is generated in the `dist/` directory.
 
 ## Current status
 
-Nthuse is actively being developed.
+Nthuse is actively being developed and is currently in beta.
 
 The public application is available at:
 
 **https://nthuse.vercel.app/**
 
-The application has undergone development builds and workspace testing. It has also been installed and initially tested offline on an Android phone.
+The application includes three integrated workspaces, optional AI assistance in Word, local browser storage and PWA support. It has undergone development builds and workspace testing, and has also been installed and initially tested offline on an Android phone.
 
-Further testing is continuing, particularly for mobile behaviour, file handling and offline use across the three workspaces.
+Further testing is continuing, particularly for mobile behaviour, file handling and offline use across different devices and browsers.
 
 The goal is to keep improving Nthuse as a practical learning companion for students.
 
