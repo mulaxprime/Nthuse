@@ -4,7 +4,7 @@
 
 Nthuse combines three productivity workspaces — Word, Spreadsheet, and Database — in one client-side application.
 
-This specification records the current implementation, storage contracts, routing behavior, and remaining verification work.
+This specification records the current implementation, storage contracts, routing behavior, offline behavior, and verification evidence.
 
 **Important for Kiro:** This is an existing, substantially implemented application. Do not interpret completed tasks as requests to rebuild features. Preserve existing behavior and architecture. Before changing a completed feature, inspect its implementation and tests first.
 
@@ -23,7 +23,8 @@ The application uses one Svelte shell:
 - Nthuse Word is loaded from `src/App.svelte`.
 - Nthuse Spreadsheet is loaded through `SpreadsheetWorkspace.svelte`, which hosts the FortuneSheet workspace.
 - Nthuse Database is loaded through `DatabaseWorkspace.svelte`.
-- Spreadsheet and Database workspaces are loaded on demand rather than being required at the initial workspace selection screen.
+
+Spreadsheet and Database workspaces are loaded on demand rather than being required at the initial workspace selection screen.
 
 The application uses local browser storage for user work. Work is not automatically synchronized between devices.
 
@@ -78,47 +79,51 @@ Each workspace must retain its own storage namespace. A workspace must never ove
 - [x] The workspace integration test confirms that editing a Word document does not create or overwrite the Spreadsheet and Database localStorage project keys.
 - [x] Complete a source-level audit of Word's localStorage and IndexedDB storage paths to verify document scope and workspace isolation.
 
-#### Word storage audit — source-level findings
+### Word storage audit — source-level findings
 
 The source audit reviewed Word's document-scope helper, localStorage usage, IndexedDB helper call sites, direct IndexedDB access, spell-check storage, and the existing document-scope tests.
 
-**Document-scoped storage**
+#### Document-scoped storage
 
 Word uses `docKey()` and `docStore` from `src/lib/storage/docScope.ts` to keep document data separate.
 
 - `docKey(name)` registers the key name and returns the original name for the first document, or appends `@<id>` for another document.
-- The document ID is held in sessionStorage, so a fresh browser tab gets its own document slot.
+- The document ID is held in `sessionStorage`, so a fresh browser tab gets its own document slot.
 - Document data is written through `docStore`, which uses localStorage in normal persistent mode and an in-memory store in volatile mode.
 - The body autosave record, document name and format, document properties, document language, page layout and formatting settings, header/footer zones, note settings, review settings, styles, and Word assistant conversation use document-scoped keys.
 - Word's snapshots and embedded-font databases also use document-specific database names through `docKey()`.
 
-**Word IndexedDB inventory**
+#### Word IndexedDB inventory
 
-The source search found four production Word modules using the shared `openDb()` helper:
+The source search found four production Word modules using the shared `openDb()` helper.
 
-1. `src/lib/storage/imageStore.ts`
-   - Uses the shared `edentext-images` database.
-   - Stores large document images using content-addressed keys.
-   - This database is intentionally shared across documents.
-   - Cleanup checks stored document references before removing image data.
+**`src/lib/storage/imageStore.ts`**
 
-2. `src/lib/storage/snapshots.ts`
-   - Uses `docKey('edentext-snapshots')`.
-   - Keeps recovery snapshots in a document-specific database.
+- Uses the shared `edentext-images` database.
+- Stores large document images using content-addressed keys.
+- This database is intentionally shared across documents.
+- Cleanup checks stored document references before removing image data.
 
-3. `src/lib/storage/embeddedFontStore.ts`
-   - Uses `docKey('edentext-fonts')`.
-   - Stores embedded fonts in a document-specific database.
+**`src/lib/storage/snapshots.ts`**
 
-4. `src/lib/storage/recentFiles.ts`
-   - Uses the app-wide `edentext-recent` database with the `handles` store.
-   - Recent filenames and timestamps are stored in `edentext-recent-files`.
-   - These records hold recent-file metadata and file handles, not document bodies.
-   - Recent-file persistence is skipped in volatile mode.
+- Uses `docKey('edentext-snapshots')`.
+- Keeps recovery snapshots in a document-specific database.
+
+**`src/lib/storage/embeddedFontStore.ts`**
+
+- Uses `docKey('edentext-fonts')`.
+- Stores embedded fonts in a document-specific database.
+
+**`src/lib/storage/recentFiles.ts`**
+
+- Uses the app-wide `edentext-recent` database with the `handles` store.
+- Recent filenames and timestamps are stored in `edentext-recent-files`.
+- These records hold recent-file metadata and file handles, not document bodies.
+- Recent-file persistence is skipped in volatile mode.
 
 The direct `indexedDB.open()` search found the Database workspace's `src/lib/database/sqlite.ts` call, the Word helper implementation, and test code. The Database workspace uses its own `nthuse-database-local-v1` database, separate from Word's stores.
 
-**Intentional app-wide Word settings**
+#### Intentional app-wide Word settings
 
 Not every Word preference belongs to one document. The following are intentionally shared at application/browser level:
 
@@ -130,18 +135,19 @@ Not every Word preference belongs to one document. The following are intentional
 
 The personal spelling dictionary uses `edentext-user-dictionary`. It is disabled when Word is in volatile mode. Automatic language detection stores only its app-wide off preference; detected paragraph verdicts are held in memory. The active document's spell-check language remains document-scoped.
 
-**Volatile storage behavior**
+#### Volatile storage behavior
 
-- Embedded mode and the `store nothing` retention setting use volatile storage.
+Embedded mode and the store-nothing retention setting use volatile storage.
+
 - Document values are routed through an in-memory `docStore` rather than persistent localStorage.
 - Recent-file history, embedded-font persistence, personal dictionary, and word-completion persistence are also disabled or skipped where appropriate.
 - The retention setting is read at application startup, so a changed setting takes effect on the next start.
 
-**Tab behavior**
+#### Tab behavior
 
-Duplicating a browser tab also duplicates its sessionStorage. The duplicated tab therefore shares the same document ID and storage slot. This is an intentional behavior of the current design and is not equivalent to opening a fresh tab.
+Duplicating a browser tab also duplicates its `sessionStorage`. The duplicated tab therefore shares the same document ID and storage slot. This is an intentional behavior of the current design and is not equivalent to opening a fresh tab.
 
-**Existing automated test coverage**
+#### Existing automated test coverage
 
 `tests/unit/doc-scope.test.ts` covers:
 
@@ -155,11 +161,11 @@ Duplicating a browser tab also duplicates its sessionStorage. The duplicated tab
 
 `tests/workspaces/run.mjs` also checks that Word editing does not create or overwrite the Spreadsheet and Database localStorage project keys.
 
-**Verification limitation**
+#### Verification limitation
 
 The audit confirms the storage architecture by source inspection and identifies existing automated coverage. It does not claim that every storage module and every IndexedDB operation has an individual runtime isolation test. Add targeted regression tests when changing these storage paths.
 
-**Password-protection limitation**
+#### Password-protection limitation
 
 The Word browser autosave copy remains plain text even when the exported document is password-protected. Password protection applies to the saved file, not to the local browser copy. Do not describe the browser autosave as encrypted.
 
@@ -293,9 +299,100 @@ Nthuse is designed to continue working offline after required application resour
 - [x] The production service worker controls the unified Nthuse site.
 - [x] The workspace integration test confirms that Word, Spreadsheet, and Database can open offline after the workspaces have first been visited online.
 - [x] The Database workspace can reopen a saved project and run a saved relational query offline.
-- [ ] Verify that the service worker precaches the application shell and all required built JavaScript, CSS, font, and lazy-workspace assets during installation.
-- [ ] Verify that English and British-English spell dictionaries are precached.
-- [ ] Verify that other dictionaries and thesaurus data are cached on first online access.
+- [x] Source-level verification confirms that installation precaches the application shell and emitted JavaScript, CSS, font, and WASM assets, including lazy-loaded workspace chunks.
+- [x] English and British-English spell dictionaries are explicitly precached during service-worker installation.
+- [x] Successful same-origin dictionary and thesaurus requests are cached on the first fetch handled by an active service worker.
+
+### Service-worker registration
+
+The production service worker is `public/sw.js`.
+
+`src/main.ts` registers it in production and outside embedded mode. The registration uses the application's configured base URL and the `sw.js` path.
+
+The worker is not registered in development, where a worker could serve cached files instead of the files being edited.
+
+### Installation precache
+
+During installation, `public/sw.js`:
+
+1. Fetches and caches the application shell.
+2. Reads the built HTML and extracts its asset references.
+3. Fetches `nthuse-assets.json`.
+4. Adds the HTML assets and generated workspace assets to the cache.
+5. Adds the application icons and manifest.
+6. Adds the English and British-English Hunspell files.
+
+The worker uses `cache.addAll()` for the precache. If a required entry fails to load, the installation precache can fail rather than silently treating that entry as cached.
+
+### Generated workspace asset manifest
+
+The `workspaceAssets()` plugin in `vite.config.ts` generates `nthuse-assets.json` from the emitted build files.
+
+Its filter includes files under `assets/` with these extensions:
+
+- `.js`
+- `.css`
+- `.ttf`
+- `.woff2`
+- `.wasm`
+
+The emitted JavaScript chunks include the chunks used by lazy-loaded workspaces. The emitted CSS and the listed font and WASM formats are also included.
+
+The font source inspection found bundled WOFF2 references in `src/styles/global.css`, including `EdenSymbols`, `EdenSpace`, `EdenQuotes`, and `STIXTwoMath`. The `.otf` code search returned no matches. The manifest filter includes TTF and WOFF2 files.
+
+This verifies the manifest-generation logic by source inspection. It does not claim that a separate automated test asserts every expected entry in the generated manifest.
+
+### English dictionary precaching
+
+`public/sw.js` explicitly includes:
+
+- `./dictionaries/en/en.aff`
+- `./dictionaries/en/en.dic.txt`
+- `./dictionaries/en-GB/en-GB.aff`
+- `./dictionaries/en-GB/en-GB.dic.txt`
+
+The corresponding files exist in both `public/dictionaries/en/` and `public/dictionaries/en-GB/`.
+
+The English and British-English dictionary files are therefore included in the worker's installation precache.
+
+### First-use dictionary caching
+
+`src/lib/spell/dictionary.ts` builds dictionary URLs from the selected language code.
+
+It fetches both:
+
+- The language's `.aff` file.
+- The language's `.dic.txt` word list.
+
+The language code is inserted into the path under `dictionaries/<code>/`.
+
+The service worker's fetch handler intercepts same-origin GET requests. When one of these dictionary requests is handled by the active worker and is not already cached, `assetFrom()` fetches the resource and stores a successful same-origin response in Cache Storage.
+
+The dictionary loader also keeps an in-memory promise per language code so subsequent calls in the same page session can reuse the loaded checker.
+
+### First-use thesaurus caching
+
+`src/lib/spell/thesaurus.ts` builds a language-specific URL under `thesaurus/<language>/<language>.txt` and loads the file with `fetch()`.
+
+British English intentionally uses the English thesaurus file.
+
+The service worker intercepts the same-origin GET request. On a cache miss, its `assetFrom()` function fetches the file and stores a successful same-origin response in Cache Storage.
+
+The thesaurus loader also keeps an in-memory promise per language code for the current page session.
+
+### First-visit limitation
+
+The service-worker source explicitly notes that resources requested while the worker is still installing may not be intercepted.
+
+Therefore, first-use caching is established for requests handled by an active service worker. It must not be described as a guarantee that every language dictionary and thesaurus is cached during the initial page visit or before the learner first uses it.
+
+Offline availability depends on the required resources having been fetched and cached while the service worker was active and controlling the page.
+
+### Verification limitations
+
+The review verified the implementation by source inspection. It did not run a separate live offline test for every language's dictionary and thesaurus.
+
+There is no dedicated automated assertion that checks every expected entry in the generated `nthuse-assets.json`. The manifest generator and its inclusion rules were inspected, but this should not be described as a passing manifest-completeness test.
 
 Do not claim that every resource is available on a first visit without an internet connection. Offline availability depends on the required resources having been cached.
 
@@ -353,25 +450,60 @@ The relevant implementation files include:
 - `src/lib/storage/CLAUDE.md`
 - `packages/fortune-excel/`
 
-The PWA file-handler source review confirms the manifest destination, accepted file extensions, launchQueue receiver, and import path into the Word editor. This was verified in source, not through a live operating-system file-opening test.
+### PWA and Electron file-open source review
+
+The PWA file-handler source review confirms the manifest destination, accepted file extensions, `launchQueue` receiver, and import path into the Word editor. This was verified in source, not through a live operating-system file-opening test.
 
 The Electron source review confirms the file associations, accepted extensions, launch event handling, per-window pending file paths, IPC bridge, file-handle adapter, and Word import path. This was verified in source, not through a live packaged-installer test on every supported operating system.
 
-The Word storage source audit confirms the document-scoped key pattern, the intentional app-wide preference keys, the Word IndexedDB inventory, the separate Database IndexedDB catalog, and the shared image store. Existing document-scope tests cover allocation, deletion, pruning, retention, and volatile behavior. The audit does not claim a runtime test for every individual storage operation.
+### Word storage source audit
+
+The Word storage source audit confirms:
+
+- The document-scoped key pattern.
+- The intentional app-wide preference keys.
+- The Word IndexedDB inventory.
+- The separate Database IndexedDB catalog.
+- The shared image store.
+
+Existing document-scope tests cover allocation, deletion, pruning, retention, and volatile behavior. The audit does not claim a runtime test for every individual storage operation.
+
+### Service-worker and language-data source audit
+
+The service-worker verification reviewed:
+
+- `src/main.ts` — production service-worker registration.
+- `public/sw.js` — installation precache, generated manifest loading, install and activation lifecycle, and runtime fetch caching.
+- `vite.config.ts` — `workspaceAssets()` build plugin and generated `nthuse-assets.json`.
+- `src/styles/global.css` — bundled font references.
+- `src/lib/spell/dictionary.ts` — first-use dictionary loading.
+- `src/lib/spell/thesaurus.ts` — first-use thesaurus loading.
+
+The review confirmed that the initial precache generator includes emitted JavaScript, CSS, TTF, WOFF2, and WASM assets, including lazy-workspace chunks. It also confirmed explicit English and British-English dictionary precaching.
+
+The runtime fetch review confirmed that successful same-origin dictionary and thesaurus requests are cached when handled by an active service worker.
+
+This is source-level verification. It does not claim an exhaustive generated-manifest test or a live offline test for every individual language-data file. The first-page installation limitation is documented in Section 6.
+
+### Existing integration-test coverage
 
 The inspected integration test covers routing, local persistence, Spreadsheet import/export, database tables, queries, forms, reports, SQLite file import/export, phone-sized controls, and offline workspace access.
 
 The Database tests cover CSV parsing, constraints, relationships, query generation, and SQLite persistence.
 
-## 9. Remaining verification tasks
+## 9. Verification status
 
-These are the only items in this specification that remain open after this review:
+The three service-worker verification tasks from the previous review have now been inspected at source level.
 
-- [ ] Verify the service worker's initial precache list includes every required lazy-workspace asset.
-- [ ] Verify English and British-English spell dictionary precaching.
-- [ ] Verify first-online-access caching for other dictionaries and thesaurus data.
+- [x] Verify that the service worker's installation precache includes the application shell and the emitted JavaScript, CSS, TTF, WOFF2, and WASM assets used by the workspaces, including lazy-workspace chunks.
+- [x] Verify that English and British-English spell dictionary files are explicitly precached.
+- [x] Verify that additional dictionary and thesaurus files are cached after successful first-use requests handled by an active service worker.
 
-Do not implement these blindly. Inspect the existing source and tests first. If an item is already implemented, add or identify evidence and update its status instead of rebuilding it.
+No service-worker implementation change was required by this source audit.
+
+The first-page installation limitation and the lack of a dedicated generated-manifest completeness test are documented in Section 6 and Section 8.
+
+These three verification items are complete at source level. They must not be represented as exhaustive runtime testing of every resource or every language.
 
 ## 10. Development rules
 
