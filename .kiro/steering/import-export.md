@@ -309,3 +309,110 @@ After Word import or export changes, run:
 
 ```bash
 npm test
+
+```
+
+For LibreOffice round-trip testing, run:
+
+```bash
+npm run test:lo
+```
+
+This test requires LibreOffice (`soffice`).
+
+If a change affects pagination, page count or layout, also run:
+
+```bash
+npm run test:layout
+```
+
+### Spreadsheet and Database tests
+
+When Spreadsheet or Database file handling changes:
+
+- Inspect the relevant existing tests.
+- Run the applicable workspace tests.
+- Run `npm run test:workspaces` where relevant.
+- Test import, export and saving.
+- Test reopening the resulting data.
+- Test malformed or unsupported files where applicable.
+- Run the production build when the change affects workspace integration.
+
+Do not invent test commands. Check `package.json` for the available scripts before running tests.
+
+### Test reporting
+
+Report:
+
+- The command that was executed.
+- Whether it passed or failed.
+- Which workflow was tested.
+- Any remaining limitation.
+
+Never claim that a test passed unless it was actually run and passed.
+
+## 9. Mobile and Offline File Handling
+
+Nthuse is designed for mobile-first and offline-capable use.
+
+When changing file handling:
+
+- Preserve existing PWA functionality.
+- Keep supported local file operations available offline where the implementation allows.
+- Avoid introducing unnecessary network dependencies.
+- Check file selection and download behaviour on supported mobile browsers.
+- Handle device-specific file access limitations.
+- Do not assume that desktop import and export tests prove mobile compatibility.
+
+For device-specific testing, report the device and browser used.
+
+Spreadsheet import on Android must be tested separately from desktop import.
+
+Do not claim that every file operation works offline or on every device without verification.
+
+## 10. Storage and User Data Protection
+
+Import and export changes must not damage existing user data.
+
+Follow these rules:
+
+- Do not clear existing documents, workbooks or databases during import.
+- Do not overwrite existing data unexpectedly.
+- Preserve current storage keys unless a migration is necessary.
+- Do not introduce destructive storage changes without a compatibility plan.
+- Warn users before destructive operations.
+- Keep backup and export behaviour available where supported.
+- Handle failed imports without damaging previously saved work.
+
+Important existing storage:
+
+| Workspace | Storage |
+|---|---|
+| Word | Existing document storage system |
+| Spreadsheet | `nthuse-spreadsheet-workbooks-v1` |
+| Database | IndexedDB `nthuse-database-local-v1` |
+
+Work does not automatically synchronise between devices.
+
+Do not claim that an exported backup exists unless the file was successfully generated.
+
+## 11. Related Documentation
+
+| Area | Documentation |
+|---|---|
+| Product purpose and boundaries | `.kiro/steering/project.md` |
+| Overall application architecture | `.kiro/steering/architecture.md` |
+| Coding standards | `.kiro/steering/coding-standards.md` |
+| Word import | `src/lib/import/CLAUDE.md`, `docs/architecture/import.md` |
+| Word export | `src/lib/export/CLAUDE.md`, `docs/architecture/export.md` |
+| Word styles | `src/lib/styles/CLAUDE.md`, `docs/architecture/styles.md` |
+| Spreadsheet and Database | `docs/architecture/nthuse-workspaces.md` |
+| Pagination and layout | `docs/architecture/pagination.md` |
+| Tables | `docs/architecture/tables.md` |
+| Images and text boxes | `docs/architecture/frames.md` |
+| Formulas | `docs/architecture/formulas.md` |
+| Database encryption | `docs/architecture/encryption.md` |
+
+Before changing a file-handling subsystem, read its nearest source guidance and architecture documentation.
+
+Always preserve the integrity of existing user work.
