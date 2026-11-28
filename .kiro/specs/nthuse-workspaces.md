@@ -37,7 +37,7 @@ The application uses local browser storage for user work. Work is not automatica
 - [x] Workspace components are loaded on demand.
 - [x] The `?embed=1` URL parameter bypasses the workspace chooser and opens Word directly.
 - [x] The PWA file-handler configuration routes supported documents directly to `/#/word`.
-- [ ] Verify that Electron file-open events and windows open documents directly in `/#/word`.
+- [x] Electron file-open routing sends supported documents directly to `/#/word`.
 
 ### PWA file-handler verification
 
@@ -51,6 +51,20 @@ The PWA file-handler routing has been verified by inspecting the implementation:
 - `.ott` and `.dotx` templates are opened without binding the original template as the file to overwrite on Save.
 
 This is source-level verification. It does not claim that opening a file through the operating system has been tested live on every supported device.
+
+### Electron file-open verification
+
+Electron file-open routing has been verified by inspecting the implementation:
+
+- `desktop/electron-builder.config.cjs` registers `.odt`, `.ott`, `.docx`, and `.dotx` file associations with their MIME types.
+- `desktop/main.mjs` accepts these four extensions and captures document paths from Windows/Linux command-line launches, macOS `open-file` events, and second-instance launches.
+- Supported document launches create a window routed directly to `#/word`.
+- The main process stores the pending file path per window and returns it through the `desktop:take-file` IPC handler.
+- `desktop/preload.cjs` exposes the IPC bridge to the renderer.
+- `src/lib/storage/desktopFiles.ts` adapts the document path into the file-handle interface used by Word.
+- `src/App.svelte` receives the file and passes it into `applyImport()`.
+
+This is source-level verification, not a live test of packaged installer file associations on every operating system.
 
 The embed behavior is implemented in `src/lib/embed/mode.ts` and consumed by `src/lib/components/Nthuse.svelte`.
 
@@ -233,11 +247,17 @@ The relevant implementation files include:
 - `src/lib/database/sqlite.ts`
 - `src/lib/database/queries.ts`
 - `src/lib/embed/mode.ts`
-- `public/manifest.webmanifest`
 - `src/App.svelte`
+- `public/manifest.webmanifest`
+- `desktop/electron-builder.config.cjs`
+- `desktop/main.mjs`
+- `desktop/preload.cjs`
+- `src/lib/storage/desktopFiles.ts`
 - `packages/fortune-excel/`
 
 The PWA file-handler source review confirms the manifest destination, accepted file extensions, `launchQueue` receiver, and import path into the Word editor. This was verified in source, not through a live operating-system file-opening test.
+
+The Electron source review confirms the file associations, accepted extensions, launch event handling, per-window pending file paths, IPC bridge, file-handle adapter, and Word import path. This was verified in source, not through a live packaged-installer test on every supported operating system.
 
 The inspected integration test covers routing, local persistence, Spreadsheet import/export, database tables, queries, forms, reports, SQLite file import/export, phone-sized controls, and offline workspace access.
 
@@ -247,7 +267,6 @@ The Database tests cover CSV parsing, constraints, relationships, query generati
 
 These are the only items in this specification that remain open after this review:
 
-- [ ] Verify Electron file-open routing to Word.
 - [ ] Audit Word localStorage and IndexedDB isolation completely.
 - [ ] Verify the service worker's initial precache list includes every required lazy-workspace asset.
 - [ ] Verify English and British-English spell dictionary precaching.
