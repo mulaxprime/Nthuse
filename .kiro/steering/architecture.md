@@ -1,78 +1,361 @@
 ---
 inclusion: auto
 name: architecture
-description: Load when working on Word editor internals, TipTap extensions, ODF/DOCX import/export, pagination, styles, AI assistant, Spreadsheet or Database workspaces.
+description: Load when working on Nthuse application architecture, workspace integration, Word editor internals, Spreadsheet, Database, storage, PWA, AI assistant, imports, exports or deployment.
 ---
 
-# Architecture Overview
+# Nthuse — Architecture Overview
 
-## Application shell
+## 1. Application Overview
 
-`src/lib/components/Nthuse.svelte` owns the one-site shell. Hash routes:
+Nthuse is one integrated, mobile-first, offline-capable web application designed to support practical computing for Botswana BGCSE Computer Studies students.
 
-| Route | Workspace |
-|---|---|
-| `/` (root) | Workspace chooser |
-| `/#/word` | Nthuse Word (`src/App.svelte`) |
-| `/#/spreadsheet` | Nthuse Spreadsheet (lazy Svelte route → React island) |
-| `/#/database` | Nthuse Database (lazy Svelte route → SQLite WASM) |
+It contains three workspaces:
 
-`?embed=1` bypasses the workspace chooser and enters Word directly (embed contract, see `docs/architecture/embed.md`). The PWA file-handler and the Electron shell target `/#/word` for OS-opened documents.
+- **Nthuse Word** — document creation, editing, formatting and review.
+- **Nthuse Spreadsheet** — spreadsheet editing, worksheets, data and formulas.
+- **Nthuse Database** — relational database design, records, queries, forms and reports.
 
-## Nthuse Word — editor layer
+The application uses a shared interface and navigation system. The workspaces are not separate products.
 
-Built on **TipTap 3 / ProseMirror**. The extension registry (`src/lib/editor/`) drives every document feature. Page layout is computed in `pageBreaks.ts` and reflected in `Editor.svelte` / `editor.css`.
+For the product purpose, target users and limitations, read:
 
-Key subsystems:
+- `README.md`
+- `.kiro/steering/project.md`
+
+## 2. Technology Stack
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Application framework | Svelte 5 | Main application interface and workspace shell |
+| Language | TypeScript | Application logic and type safety |
+| Build system | Vite | Development server and production builds |
+| Word editor | TipTap 3 and ProseMirror | Document editing and extensions |
+| Word file handling | odf-kit and fflate | Document import and export support |
+| Spreadsheet | FortuneSheet and FortuneExcel | Spreadsheet editing and file handling |
+| Spreadsheet integration | React island | Runs the spreadsheet workspace within the Svelte application |
+| Database engine | sql.js / SQLite WebAssembly | Local relational database operations |
+| Database storage | IndexedDB | Persistent local database files |
+| Offline support | PWA and service worker | Application resource caching |
+| Optional AI | OpenAI-compatible and Anthropic-style providers | Document assistance |
+| Desktop shell | Electron | Desktop application packaging |
+| Container deployment | Docker and Helm | Container and Kubernetes deployment configuration |
+| Web hosting | Vercel | Hosts the public application |
+
+## 3. Application Shell and Navigation
+
+The shared application shell is:
+
+`src/lib/components/Nthuse.svelte`
+
+It manages the main Nthuse interface and workspace navigation.
+
+The application uses hash-based routes:
+
+| Route | Workspace | Main implementation |
+|---|---|---|
+| `/` | Workspace chooser | Nthuse application shell |
+| `/#/word` | Nthuse Word | `src/App.svelte` |
+| `/#/spreadsheet` | Nthuse Spreadsheet | Lazy-loaded Svelte route with React island |
+| `/#/database` | Nthuse Database | Lazy-loaded Svelte route with SQLite WebAssembly |
+
+The application also supports an embedded Word mode:
+
+`?embed=1`
+
+This bypasses the workspace chooser and opens Word directly.
+
+The embed-mode contract is documented in:
+
+`docs/architecture/embed.md`
+
+The PWA file handler and Electron shell direct opened documents to:
+
+`/#/word`
+
+Keep workspace navigation and application-level state integrated within the shared Nthuse shell.
+
+## 4. Nthuse Word Architecture
+
+### Editor foundation
+
+Nthuse Word is built on:
+
+- TipTap 3
+- ProseMirror
+
+The extension registry in:
+
+`src/lib/editor/`
+
+organises the editor's features and extensions.
+
+Page layout and pagination are handled through:
+
+- `pageBreaks.ts`
+- `Editor.svelte`
+- `editor.css`
+
+### Main Word subsystems
 
 | Subsystem | Location |
 |---|---|
 | TipTap extensions | `src/lib/editor/extensions/` |
-| ODF/DOCX export | `src/lib/export/` |
-| ODF/DOCX import | `src/lib/import/` |
-| Paragraph/character/table/list styles | `src/lib/styles/` |
-| Spell check | `src/lib/spell/` |
+| Document import | `src/lib/import/` |
+| Document export | `src/lib/export/` |
+| Paragraph, character, table and list styles | `src/lib/styles/` |
+| Spell checking | `src/lib/spell/` |
 | AI assistant | `src/lib/ai/` |
-| Storage (localStorage/IndexedDB) | `src/lib/storage/` |
+| Document storage | `src/lib/storage/` |
 | Password protection | `src/lib/crypto/` |
-| Embed-mode contract | `src/lib/embed/` |
-| Formula AST | `src/lib/math/` |
-| Localization (11 languages) | `src/lib/i18n/` |
+| Embed-mode integration | `src/lib/embed/` |
+| Formula support | `src/lib/math/` |
+| Localization | `src/lib/i18n/` |
 
-## Nthuse Spreadsheet
+### Document capabilities
 
-Mounted as a React island (`src/lib/spreadsheet/WorkbookWorkspace.tsx`) using **FortuneSheet** and the in-repository **FortuneExcel** workspace at `packages/fortune-excel`. FortuneSheet edits a live `data` matrix; persistence converts matrix cells to sparse `celldata` records.
+Nthuse Word supports:
 
-Storage key: `nthuse-spreadsheet-workbooks-v1`
+- Creating, editing and formatting documents.
+- Paragraph, character, table and list styles.
+- ODT/ODF and DOCX document import and export.
+- PDF output.
+- Document review tools.
+- Optional AI-assisted editing.
 
-## Nthuse Database
+AI-assisted edits can be applied as tracked changes for the user to review.
 
-Pure relational model (`src/lib/database/model.ts`) backed by **sql.js** (SQLite compiled to WASM). Each active database is exported to IndexedDB after edits.
+Do not remove existing editor extensions or replace the TipTap foundation without first understanding their dependencies.
 
-Storage: IndexedDB database `nthuse-database-local-v1`, `databases` object store.
+## 5. Nthuse Spreadsheet Architecture
 
-Features: table designer, keys and relationships, visual query builder (generates parameterized SQL), read-only SQL learning area (`SELECT`, `WITH`, `EXPLAIN`), form designer, report designer (PDF export), import/export SQLite files.
+### Implementation
 
-## Service worker and PWA
+The Spreadsheet workspace is mounted as a React island inside the Svelte application.
 
-Precaches the app shell and all built JS/CSS/font assets including lazy workspace chunks, plus English/British-English spell dictionaries. Other dictionaries and thesaurus data are cached on demand.
+Main implementation:
 
-## AI assistant (`src/lib/ai/`)
+`src/lib/spreadsheet/WorkbookWorkspace.tsx`
 
-| File | Role |
+It uses:
+
+- FortuneSheet for spreadsheet editing.
+- FortuneExcel for spreadsheet file handling.
+
+FortuneExcel is maintained as an in-repository npm workspace:
+
+`packages/fortune-excel`
+
+It is part of the Nthuse project build rather than a separate product.
+
+### Spreadsheet data flow
+
+FortuneSheet edits a live spreadsheet data matrix.
+
+Persistence converts matrix cells into sparse `celldata` records.
+
+This conversion is important when saving and restoring workbooks. Changes to spreadsheet persistence must preserve the relationship between the live matrix and saved workbook data.
+
+### Storage
+
+Spreadsheet workbooks use this browser storage key:
+
+`nthuse-spreadsheet-workbooks-v1`
+
+### File handling and capabilities
+
+The workspace supports:
+
+- Multiple worksheets.
+- Cell editing and data entry.
+- Spreadsheet formulas and calculations.
+- CSV import.
+- XLSX import.
+- XLSX export.
+
+Keep spreadsheet functionality integrated within the Nthuse application.
+
+When changing FortuneExcel, preserve the internal workspace configuration and ensure that the main application build compiles it correctly.
+
+## 6. Nthuse Database Architecture
+
+### Database engine
+
+Nthuse Database uses:
+
+`sql.js`
+
+This provides SQLite compiled to WebAssembly, allowing database operations to run in the browser.
+
+The relational database model is located at:
+
+`src/lib/database/model.ts`
+
+### Database persistence
+
+Each active database is exported and persisted to IndexedDB after edits.
+
+Storage details:
+
+- IndexedDB database: `nthuse-database-local-v1`
+- Object store: `databases`
+
+The IndexedDB catalogue stores the local database files used by the workspace.
+
+### Database capabilities
+
+The workspace includes:
+
+- Table designer.
+- Primary and foreign keys.
+- Relationships between tables.
+- Record management.
+- Visual query builder.
+- Parameterised SQL generation.
+- SQL learning area.
+- Read-only SQL statements, including `SELECT`, `WITH` and `EXPLAIN`.
+- Form designer.
+- Report designer.
+- PDF report export.
+- SQLite database file import and export.
+
+The database workspace is designed to help students understand database structures, records, relationships and queries.
+
+Do not replace SQLite WebAssembly with a remote database service without an explicit architectural decision.
+
+## 7. Local Data Storage
+
+Nthuse uses browser storage to keep workspace data on the user's device.
+
+| Workspace | Storage |
 |---|---|
-| `ai/client.ts` | `streamChat`: OpenAI-compatible and Anthropic request builders, SSE parsing |
-| `ai/doc.ts` | Document as numbered lines for model context (`blockTexts`, `serializeDoc`) |
-| `ai/tools.ts` | Tool schemas, `runTool`, `runTurn`, prompts, abort registry |
-| `ai/commands.ts` | Slash commands (`/draft`, `/rewrite`, presets) |
-| `components/AiPane.svelte` | Docked chat pane |
+| Word | Existing document storage system using browser storage |
+| Spreadsheet | `nthuse-spreadsheet-workbooks-v1` |
+| Database | IndexedDB database `nthuse-database-local-v1` |
 
-The assistant sends nothing unless the user has configured an endpoint and model, and has not switched it off. All traffic goes directly to the user's chosen provider — there is no Nthuse server. Edits land as tracked changes.
+The application does not automatically synchronise local workspace data between devices through a central Nthuse account.
 
-## Embed mode
+Important considerations:
 
-`?embed=1` leaves out file management. `embed.js` (served by every instance) lets a host application load documents into the iframe and retrieve them as ODT, DOCX or PDF. The host can also set language, theme, accent colour and AI on/off. See `docs/architecture/embed.md`.
+- Work saved in one browser does not automatically appear in another browser or device.
+- Clearing browser data can remove locally stored work.
+- Users should export or keep backup copies of important files where supported.
+- Storage changes must preserve existing user documents and workbooks.
 
-## Build system
+Do not introduce automatic cloud synchronisation or a central account requirement without an explicit product decision.
 
-`npm run dev`, `npm run check`, and `npm run build` compile the in-repository FortuneExcel workspace first. The Vite build outputs to `dist/`; the Docker image and Helm chart serve that folder.
+## 8. PWA and Offline Architecture
+
+Nthuse is a Progressive Web App.
+
+The service worker precaches:
+
+- The application shell.
+- Built JavaScript and CSS assets.
+- Font assets.
+- Lazy-loaded workspace chunks.
+- English and British-English spell dictionaries.
+
+Other dictionaries and thesaurus data are cached when requested.
+
+This allows the application to reopen and use supported features without a continuous internet connection after the required resources have been cached.
+
+### Offline considerations
+
+- Users should open Nthuse online first so the required resources can be loaded and cached.
+- Workspace data is stored locally in the browser.
+- Features requiring external services still need a network connection.
+- Optional AI requests require access to the configured AI provider.
+- Browser storage may be cleared by the user or device.
+
+The application has been installed and initially tested offline on a Tecno Android phone.
+
+Do not confuse application-shell caching with a guarantee that every feature and every file operation works offline on every device.
+
+Preserve the existing service-worker behaviour when changing the application build or lazy-loaded workspace structure.
+
+## 9. Optional AI Assistant Architecture
+
+The AI assistant is part of the Word workspace.
+
+Its main implementation is located in:
+
+`src/lib/ai/`
+
+| File | Responsibility |
+|---|---|
+| `ai/client.ts` | OpenAI-compatible and Anthropic request builders, streaming and SSE parsing |
+| `ai/doc.ts` | Converts document content into numbered lines for model context |
+| `ai/tools.ts` | Tool schemas, tool execution, prompts and turn handling |
+| `ai/commands.ts` | Slash commands such as `/draft` and `/rewrite` |
+| `components/AiPane.svelte` | Docked AI assistant interface |
+
+### Provider communication
+
+The assistant supports configurable OpenAI-compatible and Anthropic-style request configurations.
+
+The user must configure an endpoint and model before using the assistant.
+
+The assistant can also be switched off.
+
+AI traffic goes directly to the provider selected by the user. Nthuse does not operate an AI relay server.
+
+When the assistant is used, relevant prompts and document content may be sent to the configured external provider to generate a response.
+
+AI-generated edits can be applied as tracked changes so the user can review them.
+
+### AI development requirements
+
+- Keep the AI assistant optional.
+- Do not make core workspace functionality depend on an AI API key.
+- Preserve provider configuration and streaming behaviour.
+- Never claim that AI requests stay entirely on the device.
+- Clearly explain when prompts or document content are sent to an external provider.
+- Preserve the user's ability to switch off the assistant.
+
+## 10. Embed Mode
+
+Nthuse supports an embedded Word mode through:
+
+`?embed=1`
+
+This mode bypasses the workspace chooser and leaves out normal file-management navigation.
+
+The embed integration is implemented in:
+
+`src/lib/embed/`
+
+The script:
+
+`embed.js`
+
+allows a host application to:
+
+- Load documents into the embedded editor.
+- Retrieve documents as ODT, DOCX or PDF.
+- Set language.
+- Set theme.
+- Set accent colour.
+- Control AI availability.
+
+The full integration contract is documented in:
+
+`docs/architecture/embed.md`
+
+Preserve the embed contract when modifying Word editor internals or application routing.
+
+## 11. Build System and Deployment
+
+### Build system
+
+Nthuse uses Vite for development and production builds.
+
+The in-repository FortuneExcel npm workspace is compiled before the main application build.
+
+Common commands:
+
+```bash
+npm install
+npm run dev
+npm run check
+npm run build
