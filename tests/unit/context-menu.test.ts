@@ -5,6 +5,7 @@ import { Editor } from '@tiptap/core';
 import { extensions, zoneExtensions } from '../../src/lib/editor/extensions';
 import { buildContextMenu, type MenuEntry } from '../../src/lib/editor/contextMenuItems';
 import { setAi } from '../../src/lib/storage/ai.svelte';
+import { isTouchContextMenu } from '../../src/lib/utils/contextMenuInput';
 
 type N = any;
 
@@ -24,6 +25,24 @@ const labels = (entries: MenuEntry[]) =>
 
 const item = (entries: MenuEntry[], label: string) =>
   entries.find((e): e is Extract<MenuEntry, { kind: 'item' }> => e.kind === 'item' && e.label === label);
+
+describe('context menu input origin', () => {
+  const menuEvent = (x = 40, y = 60) => new MouseEvent('contextmenu', { clientX: x, clientY: y });
+
+  it('recognizes touch-originated context menus and leaves mouse right-clicks alone', () => {
+    const touchEvent = menuEvent();
+    Object.defineProperty(touchEvent, 'pointerType', { value: 'touch' });
+    expect(isTouchContextMenu(touchEvent, null, 500)).toBe(true);
+    expect(isTouchContextMenu(menuEvent(), null, 500)).toBe(false);
+  });
+
+  it('uses a nearby recent touch when contextmenu has no pointer type', () => {
+    const recentTouch = { x: 40, y: 60, at: 100 };
+    expect(isTouchContextMenu(menuEvent(45, 55), recentTouch, 500)).toBe(true);
+    expect(isTouchContextMenu(menuEvent(100, 100), recentTouch, 500)).toBe(false);
+    expect(isTouchContextMenu(menuEvent(), recentTouch, 2201)).toBe(false);
+  });
+});
 
 describe('context menu items', () => {
   it('disables cut/copy without a selection and enables them with one', () => {

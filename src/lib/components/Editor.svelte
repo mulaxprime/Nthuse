@@ -56,6 +56,7 @@ import { EMPTY_PAGE_DECOR, type PageDecor } from '../storage/pageDecor';
   import { MAX_PAGE_COLUMNS } from '../storage/theme';
   import { DEFAULT_HF_DISTANCES, HF_ZONE_KEYS, hfIsEmpty, hfUsesChapterField, type HfDoc, type HfZone, type HfDistances, type HfSet, type HfZoneKey } from '../storage/headerFooter';
   import { pageStartBlock, type PageBox } from '../utils/pageStrip';
+  import { isTouchContextMenu, type RecentTouchInput } from '../utils/contextMenuInput';
   import { FORCE_PAGE_RECALC, PAGE_GAP, pageOfElement, readVerticalMargins, topInEditor, type TableBreakBand } from '../editor/extensions/pageBreaks';
   import { SHEET_CHANGED } from '../editor/extensions/listMarker';
   import { goToTarget } from '../editor/extensions/bookmark';
@@ -608,12 +609,14 @@ import { EMPTY_PAGE_DECOR, type PageDecor } from '../storage/pageDecor';
 
   // --- Right-click context menu (text menu, spelling suggestions merged in) ---
   let ctxMenu = $state<{ top: number; left: number; items: MenuEntry[] } | null>(null);
+  let recentTouchInput: RecentTouchInput | null = null;
   // The misspelled range the open menu's suggestions belong to.
   let spellTarget: { from: number; to: number; word: string } | null = null;
   // The grammar finding the open menu's fixes belong to.
   let grammarTarget: { from: number; to: number; message: string; text: string; fixes: GrammarFix[] } | null = null;
 
   function openContextMenu(event: MouseEvent, pane: number) {
+    if (isTouchContextMenu(event, recentTouchInput, performance.now())) return;
     const ed = uiEditor;
     activePane = pane;
     const container = paneScroller();
@@ -1651,10 +1654,19 @@ import { EMPTY_PAGE_DECOR, type PageDecor } from '../storage/pageDecor';
     const scroll = () => onEditorScroll(pane);
     const over = (e: MouseEvent) => onEditorPointerOver(e, pane);
     const pinch = (e: TouchEvent) => onPinch(e, pane);
+    const pointer = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') recentTouchInput = { x: e.clientX, y: e.clientY, at: performance.now() };
+    };
+    const touch = (e: TouchEvent) => {
+      const point = e.changedTouches[0] ?? e.touches[0];
+      if (point) recentTouchInput = { x: point.clientX, y: point.clientY, at: performance.now() };
+    };
     node.addEventListener('scroll', scroll);
     node.addEventListener('mouseover', over);
     node.addEventListener('mouseout', onEditorPointerOut);
     node.addEventListener('touchstart', pinch, { passive: true });
+    node.addEventListener('pointerdown', pointer, true);
+    node.addEventListener('touchstart', touch, { passive: true, capture: true });
     node.addEventListener('touchmove', pinch, { passive: true });
     return {
       destroy() {
@@ -1663,6 +1675,8 @@ import { EMPTY_PAGE_DECOR, type PageDecor } from '../storage/pageDecor';
         node.removeEventListener('mouseout', onEditorPointerOut);
         node.removeEventListener('touchstart', pinch);
         node.removeEventListener('touchmove', pinch);
+        node.removeEventListener('pointerdown', pointer, true);
+        node.removeEventListener('touchstart', touch, true);
       },
     };
   }
