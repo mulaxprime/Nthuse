@@ -359,3 +359,70 @@ npm install
 npm run dev
 npm run check
 npm run build
+
+The production build is generated in:
+
+`dist/`
+
+### Deployment and packaging
+
+The repository includes:
+
+- Vercel deployment for the public web application.
+- Electron desktop application shell.
+- Docker image configuration.
+- Helm chart configuration.
+
+The Docker image and Helm chart serve the production build from `dist/`.
+
+The public web application is hosted at:
+
+https://nthuse.vercel.app/
+
+The public web deployment currently uses Vercel. The presence of Docker, Helm or Electron configuration does not mean the public web application is deployed through those systems.
+
+## 12. Architecture Rules for Contributors
+
+Before modifying the architecture:
+
+1. Read the relevant source files and tests.
+2. Understand how the affected workspace connects to the shared application shell.
+3. Check how the affected workspace stores and restores its data.
+4. Check its dependencies and build configuration.
+5. Preserve existing functionality unless the requested change requires otherwise.
+
+When making changes:
+
+- Keep Word, Spreadsheet and Database integrated into one Nthuse application.
+- Preserve the existing Svelte application shell.
+- Preserve the React island integration used by Spreadsheet.
+- Keep FortuneExcel as an internal npm workspace.
+- Preserve local-first storage behaviour.
+- Preserve the existing PWA and offline architecture.
+- Keep optional AI functionality separate from the core workspace experience.
+- Preserve existing third-party licences and attribution.
+- Do not introduce unnecessary standalone workspace applications.
+
+After architectural changes:
+
+- Run the relevant checks.
+- Run the production build when appropriate.
+- Verify that the affected workspace still loads through its intended route.
+- Check that existing data can still be saved and restored.
+- Update this document when the architecture actually changes.
+
+Never claim a test passed unless it was run and passed.
+
+## 13. Related Documentation
+
+| File | Purpose |
+|---|---|
+| `README.md` | Public project overview and workspace capabilities |
+| `.kiro/steering/project.md` | Product direction and target users |
+| `.kiro/steering/coding-standards.md` | Coding rules and conventions |
+| `.kiro/steering/import-export.md` | Import and export behaviour |
+| `.kiro/steering/ai-assistant.md` | AI assistant rules |
+| `docs/architecture/embed.md` | Embed-mode integration |
+| `LICENSE` | Project licensing |
+| `NOTICE.md` | Required notices and attribution |
+| `THIRD-PARTY-NOTICES.md` | Third-party licences |
