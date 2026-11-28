@@ -36,8 +36,21 @@ The application uses local browser storage for user work. Work is not automatica
 - [x] `/#/database` opens Nthuse Database.
 - [x] Workspace components are loaded on demand.
 - [x] The `?embed=1` URL parameter bypasses the workspace chooser and opens Word directly.
-- [ ] Verify that the PWA file-handler action opens documents directly in `/#/word`.
+- [x] The PWA file-handler configuration routes supported documents directly to `/#/word`.
 - [ ] Verify that Electron file-open events and windows open documents directly in `/#/word`.
+
+### PWA file-handler verification
+
+The PWA file-handler routing has been verified by inspecting the implementation:
+
+- `public/manifest.webmanifest` defines the file-handler action as `./#/word`.
+- The manifest accepts `.odt`, `.ott`, `.docx`, and `.dotx` files.
+- `src/App.svelte` registers the browser `launchQueue` consumer after the Word editor is available.
+- The receiving handler reads the selected file and passes its bytes, file handle, and filename to `applyImport()`.
+- `applyImport()` loads the document into the Word editor and identifies DOCX and ODT formats.
+- `.ott` and `.dotx` templates are opened without binding the original template as the file to overwrite on Save.
+
+This is source-level verification. It does not claim that opening a file through the operating system has been tested live on every supported device.
 
 The embed behavior is implemented in `src/lib/embed/mode.ts` and consumed by `src/lib/components/Nthuse.svelte`.
 
@@ -220,7 +233,11 @@ The relevant implementation files include:
 - `src/lib/database/sqlite.ts`
 - `src/lib/database/queries.ts`
 - `src/lib/embed/mode.ts`
+- `public/manifest.webmanifest`
+- `src/App.svelte`
 - `packages/fortune-excel/`
+
+The PWA file-handler source review confirms the manifest destination, accepted file extensions, `launchQueue` receiver, and import path into the Word editor. This was verified in source, not through a live operating-system file-opening test.
 
 The inspected integration test covers routing, local persistence, Spreadsheet import/export, database tables, queries, forms, reports, SQLite file import/export, phone-sized controls, and offline workspace access.
 
@@ -230,7 +247,6 @@ The Database tests cover CSV parsing, constraints, relationships, query generati
 
 These are the only items in this specification that remain open after this review:
 
-- [ ] Verify PWA file-handler routing to Word.
 - [ ] Verify Electron file-open routing to Word.
 - [ ] Audit Word localStorage and IndexedDB isolation completely.
 - [ ] Verify the service worker's initial precache list includes every required lazy-workspace asset.
