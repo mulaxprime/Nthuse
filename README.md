@@ -1,257 +1,117 @@
-<p align="center">
-  <img src="public/nthuse-icon.svg" width="80" alt="">
-</p>
+<div align="center">
+  <img src="public/nthuse-icon.svg" width="88" alt="Nthuse icon">
+  <h1>Nthuse</h1>
+  <p><strong>Practical computing practice, beyond the computer laboratory.</strong></p>
+  <p>
+    <a href="https://nthuse.vercel.app/">Live application</a> ·
+    <a href="https://github.com/mulaxprime/Nthuse">Source code</a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/status-beta-orange" alt="Beta status">
+    <img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL 3.0 license">
+  </p>
+</div>What is Nthuse?
+Nthuse is a mobile-first, offline-capable web application for Botswana BGCSE Computer Studies students. It brings three practical computing workspaces into one application:
+- Nthuse Word — create and edit documents.
+- Nthuse Spreadsheet — work with spreadsheet workbooks, data and formulas.
+- Nthuse Database — work with database tables and queries.
+The aim is to help students practise practical computing skills on a phone or computer, including when they do not have reliable access to a laptop.
 
-<h1 align="center">
-  <img src="public/Nthuse.svg" height="40" alt="Nthuse">
-</h1>
+Live application: https://nthuse.vercel.app/
+Why I built it
+Computer Studies is not learned only by watching a teacher demonstrate a task. Students need time to open the software, try the task themselves, make mistakes, correct them and repeat the work until they understand it.
 
-<p align="center">
-  <strong>Documents, spreadsheets and relational databases in one browser app</strong><br>
-  Free · Open Source · Private by Design
-</p>
+But students do not have equal access to computers:
+- Some students do not own a laptop or desktop computer.
+- Some depend on school computers and have to wait for an available machine.
+- Some share a computer or get only a short amount of practice time.
+- Some can attend the lesson but cannot repeat the practical activity at home.
+Long waits for access to school laptops can interrupt practice. A student may understand a lesson but still have no computer available when they are ready to practise. That lost time can make it harder to build confidence and keep up with the practical work.
 
-<p align="center">
-  <a href="https://github.com/mulaxprime/Nthuse/actions/workflows/ci.yml"><img src="https://github.com/mulaxprime/Nthuse/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/github/package-json/v/mulaxprime/Nthuse" alt="Version"></a>
-  <img src="https://img.shields.io/badge/status-beta-orange" alt="Status: beta">
-</p>
+I built Nthuse to help close that practice gap. Students can use a phone or another available device to continue practising while they wait for access to a school computer. It is also intended for students who have a computer sometimes, but not often enough to practise consistently.
 
-<p align="center">
-  <strong>Nthuse</strong>
-</p>
+Nthuse does not claim that a phone replaces a full computer laboratory. Some tasks are easier or more suitable on a desktop. The goal is to give students another way to keep learning and stay productive instead of having to stop practising whenever a laptop is unavailable.
+Who Nthuse is for
+Students without a personal computer: Nthuse offers another way to access practical computing tools outside the school laboratory.
 
-<p align="center">
-  <b>English</b> · <a href="docs/readme/README.de.md">Deutsch</a> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.fr.md">Français</a> · <a href="docs/readme/README.it.md">Italiano</a> · <a href="docs/readme/README.pt.md">Português</a> · <a href="docs/readme/README.el.md">Ελληνικά</a> · <a href="docs/readme/README.ru.md">Русский</a> · <a href="docs/readme/README.uk.md">Українська</a> · <a href="docs/readme/README.ja.md">日本語</a> · <a href="docs/readme/README.zh-CN.md">简体中文</a> · <a href="docs/readme/README.zh-TW.md">繁體中文</a>
-</p>
+Students with limited or shared computer access: Nthuse can help fill the time between school computer sessions and give students more opportunities to repeat what they have learned.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.webp">
-  <img src="docs/hero-light.webp" alt="Nthuse editing a two-column newsletter, with its features marked">
-</picture>
+The purpose is the same for both groups: students should not be left behind simply because their access to computers is limited.
+What students can practise
+Nthuse is designed to support practical skills relevant to BGCSE Computer Studies, especially Paper 1 practical preparation and skills used during coursework and project work.
+Nthuse Word
+A document-editing workspace for creating, editing and formatting written work. It provides a place to practise working with documents rather than only reading about word processing.
+Nthuse Spreadsheet
+A workbook workspace for entering and organising data, working with cells and formulas, and practising spreadsheet tasks. CSV/XLSX file handling is part of the integration; import behaviour still needs further testing across devices and browsers.
+Nthuse Database
+A database workspace built around SQLite WebAssembly. It is intended to help students practise organising information in tables and working with database records and queries.
 
----
+These workspaces are brought together inside one Nthuse application rather than being presented as three separate products.
+Scope: Nthuse is a practice tool. It is not an official Botswana Examinations Council product, does not replace a teacher or the official syllabus, and does not guarantee that every phone can perform every task required in a desktop-based examination.
 
-Nthuse brings three workspaces into one browser app: **Nthuse Word**, **Nthuse Spreadsheet** and **Nthuse Database**. Word is a direct modification of EdenText, originally created by Steffen Becker; see the [original EdenText repository](https://github.com/stffnb/edentext). No server or account is required: processing runs locally and your documents, workbooks and databases stay on your device. Install Nthuse as an app to work offline. Word's optional dictionaries and fonts load as needed[^1]. The Word interface comes in English, German, Spanish, French, Italian, Portuguese, Greek, Russian, Ukrainian, Japanese and Chinese (simplified and traditional).
+Mobile access and offline use
+Nthuse is built as an installable Progressive Web App (PWA). A PWA is a website that can be added to a device's home screen and can cache application files for later use.
 
-> [!NOTE]
-> Nthuse is still in **beta** and actively developed. Tests and round-trip
-> checks verify that it works; even so, bugs can't be ruled out at this stage, so
-> keep backups of documents you care about. The browser also keeps the last three
-> versions of the open document, in case it ever fails to load.
->
-> **Found a bug, or a document that doesn't look right?** Please
-> [open an issue in the Nthuse repository](https://github.com/mulaxprime/Nthuse/issues) — every report helps.
-> Documents that Nthuse displays differently from Word, LibreOffice or WPS Office are
-> especially welcome: attach the file (or a stripped-down copy) and it becomes a
-> test case.
+The application uses a service worker to cache the app resources needed for offline access. Workspaces use browser storage on the device for their local data. This design is intended to let students reopen Nthuse and continue supported work when an internet connection is not available.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/showcase/thesis-dark.png">
-  <img src="docs/showcase/thesis.png" alt="Nthuse editing a thesis: numbered chapters, formulas and a page header">
-</picture>
+The developer has installed Nthuse on a Tecno Android phone and confirmed that basic offline use works in an initial test. More complete testing is still needed across devices, browsers and every workspace. Spreadsheet file import is not yet confirmed on the phone.
 
-## Features
+Important: Open Nthuse while online first so the application can load and cache its required files. Browser storage can be cleared by device or browser settings, so students should export or keep separate copies of important work where the workspace supports it. Local data does not automatically move between devices.
+How it is built
+Nthuse is one web application with a shared application shell and three workspace areas.
+Part	Technology	Role
+Main application	Svelte 5, TypeScript, Vite	Loads the Nthuse interface and workspaces
+Word	TipTap and ProseMirror	Provides the document editor and document model
+Spreadsheet	FortuneSheet and FortuneExcel	Provides workbook editing and spreadsheet file handling
+Database	SQLite WebAssembly and IndexedDB	Runs a local database engine and stores database files in the browser
+Offline support	PWA and service worker	Caches application resources for supported offline use
+Deployment	Vercel	Hosts the public web application
 
-- **Nthuse Word** — page-layout word processing, ODT/DOCX import and export, PDF output, review tools and document recovery
-- **Nthuse Spreadsheet** — multi-sheet workbooks, cell editing and formulas, CSV/XLSX import and XLSX export
-- **Nthuse Database** — offline SQLite databases, table design, keys and relationships, real SQL queries, data-entry forms, report preview and PDF export
 
-- **Real page layout** — A4/Letter pages, margins, headers & footers, footnotes,
-  columns, page and line numbering, watermarks; mirrored margins and chapters
-  opening on a right-hand page for books
-- **Opens and saves `.odt` and `.docx`**, exports PDF; templates (`.ott`/`.dotx`)
-  and a letter gallery (DIN 5008); password-protected files in both formats
-- **Compatible with Word, LibreOffice and WPS Office** — documents keep their layout;
-  automated round-trip and layout tests check this against LibreOffice
-- **Styles** — paragraph, character, table and list styles with inheritance,
-  chapter numbering
-- **Tables** with styles, sorting and spreadsheet-style formulas
-- **Everything a thesis needs** — table of contents, captions, cross-references,
-  citations & bibliography, alphabetical index, formulas (LaTeX)
-- **Review tools** — track changes and threaded comments with margin balloons,
-  comparing and merging with another file,
-  printable markup, spell check (English, German, Spanish, French, Italian, Portuguese,
-  Greek, Russian and Ukrainian), synonyms (all of these but Greek), grammar check
-  (English)
-- **Optional AI assistant** — with your own provider or a local model;
-  answers questions about the document and edits it as tracked changes. Can be
-  switched off; requests go directly to the provider, without a Nthuse server
-- **Private by design** — your documents never leave your computer, all
-  processing runs locally; works offline as an installable app. The editor sends nothing,
-  unless you switch on the AI assistant, which sends to the provider you chose.
-  Documents are autosaved in the browser; Recent documents can be set to delete
-  closed ones at the next start or not keep them at all, and a private window
-  leaves nothing behind once it is closed
-- **Any current browser** — in Chrome and Edge, Save writes back to the opened
-  file, and so does Brave once `brave://flags/#file-system-access-api` is
-  enabled; otherwise each save is a download, so turn on "Always ask where to
-  save" in the browser settings to pick the location
-
-Where the browser keeps Nthuse from matching Word or LibreOffice exactly is
-described under [Known limitations](CHANGELOG.md#known-limitations).
-
-## Gallery
-
-The documents behind these pictures are in [`docs/showcase/`](docs/showcase/) as `.odt`
-and `.docx`, ready to open in Nthuse, LibreOffice or Word. They are built by
-`scripts/showcase/run.mjs`; the photographs are NASA's and the book is Lewis Carroll's,
-both public domain.
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="docs/showcase/thesis-review.png"><img src="docs/showcase/thesis-review.png" alt="Tracked changes and comments" width="100%"></a><br><b>Review</b> — tracked changes, threaded comments in the margin, a draft watermark</td>
-<td width="50%" valign="top"><a href="docs/showcase/book-spread.png"><img src="docs/showcase/book-spread.png" alt="A book on facing pages" width="100%"></a><br><b>Book</b> — A5 with mirrored margins. Each chapter starts on a right-hand page, the header shows the book title on left-hand pages and the chapter title on right-hand pages, and page numbering starts with the first chapter</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="docs/showcase/newsletter.png"><img src="docs/showcase/newsletter.png" alt="A newsletter in two columns" width="100%"></a><br><b>Newsletter</b> — columns, pictures with captions, a sidebar box</td>
-<td width="50%" valign="top"><a href="docs/showcase/newsletter-tables.png"><img src="docs/showcase/newsletter-tables.png" alt="Tables with formulas" width="100%"></a><br><b>Tables</b> — table styles and spreadsheet-style formulas</td>
-</tr>
-</table>
-
-## Desktop app
-
-The existing Electron installers retain EdenText branding and are outside this web-only
-rebranding phase. Their current filenames are:
-
-- **macOS** — `EdenText-<version>-arm64.dmg` (Apple silicon) or `EdenText-<version>.dmg` (Intel).
-  Drag the app into Applications. As it is unsigned, open it the first time via
-  right-click → Open, or run `xattr -d com.apple.quarantine /Applications/EdenText.app`.
-- **Windows** — `EdenText-Setup-<version>.exe`. SmartScreen warns about an unknown
-  publisher: More info → Run anyway.
-- **Linux** — `EdenText-<version>.AppImage` (`chmod +x`, then run it) or the `.deb`
-  (`sudo apt install ./edentext_*.deb`).
-
-The desktop app opens documents from the file manager and saves changes straight back to
-the same file, writes PDFs directly without the print dialog and tells you at start when a
-newer version is out.
-
-## Development
-
-```bash
+Local data
+The workspaces use browser storage on the device rather than a shared Nthuse account database:
+- Word keeps document data in browser storage.
+- Spreadsheet keeps workbook data in its own browser storage area.
+- Database uses SQLite WebAssembly with an IndexedDB catalogue for local database files.
+This means that work saved in one browser profile is not automatically synchronised to another phone or computer. Clearing browser data may remove local work.
+Development
+To run the project locally:
 npm install
-npm run dev      # dev server with hot-reload
-npm test         # test suite
-npm run build    # production build → dist/
-cd desktop && npm install && npm start   # desktop app on the same build
-```
+npm run dev
+To run the available checks and create a production build:
+npm test
+npm run test:workspaces
+npm run build
+The production build is written to dist/.
+Current status
+Nthuse is in active development. The public application is available at nthuse.vercel.app.
 
-Built with Svelte 5, TypeScript, Vite and TipTap 3 (ProseMirror).
+The developer has previously run the application build and workspace checks, installed the PWA on an Android phone, and performed an initial offline test. Testing is continuing, especially for mobile behaviour and spreadsheet file import.
 
-## Self-hosting
+Keep backup copies of important files. A successful application build does not prove that every file format, device or offline workflow works perfectly.
+Open-source foundation and special thanks
+Nthuse Word did not start as a word processor written entirely from scratch. I used EdenText, an open-source browser-based word processor created by Steffen Becker, as the starting foundation for the Word workspace.
 
-Nthuse needs no backend and stores nothing on the server; documents stay in the browser.
-Nthuse can be built with `npm run build` and served from `dist/`. The container image
-and release archive below are published by the upstream EdenText project and retain its
-original identifiers:
+I then modified and extended that foundation to fit Nthuse and integrated the Word workspace into a larger application with Nthuse Spreadsheet and Nthuse Database. The work also includes the Nthuse application shell, the mobile-first direction and the PWA/offline integration. Nthuse is therefore a separate project built using and extending open-source work; it is not the original EdenText application.
 
-```bash
-docker run -p 8080:80 ghcr.io/stffnb/edentext
-```
+Special thanks to Steffen Becker and the EdenText open-source contributors for creating and sharing the original project. Their work provided a foundation that helped me fill a major gap in Nthuse: adding a document-editing workspace to the platform. I have kept the original project credits and licence notices and am continuing to follow the licence terms.
+- Original project: github.com/stffnb/edentext
+- Original author: @stffnb
+Licence and attribution
+Nthuse includes a modified version of EdenText. The EdenText-derived work is under the GNU Affero General Public License version 3 (AGPL-3.0-only), together with the applicable additional terms in [NOTICE.md](NOTICE.md). Third-party components and assets retain their own licences; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-The upstream releases include `edentext-<tag>.zip` with the built app. Any web server can
-host the built `dist/` folder.
-The container image can also be built locally with `docker build -t edentext .`.
-A community-maintained Helm chart for Kubernetes is in [`charts/edentext`](charts/edentext).
+The original copyright and licence notices must remain with the reused work. This README identifies the project as modified and records the change in 2026. The repository's LICENSE, NOTICE.md and THIRD-PARTY-NOTICES.md files must not be removed or replaced with a different licence without checking the rights and terms that apply.
 
-For an update, copy the new files over the old ones instead of emptying the folder first.
-Tabs opened before the update keep loading the files of their own version until they are
-reloaded. The server should answer requests for missing files with 404 rather than
-`index.html`, so that these tabs can ask to be reloaded.
+The EdenText NOTICE.md also requires the EdenText logo and the linked “Powered by EdenText” attribution to remain visible when the covered editor material is used in embed mode. Because Nthuse presents the Word editor inside a larger application, keep that notice in the Word workspace unless the copyright holder confirms in writing that the use is outside that requirement or grants different terms.
 
-We recommend serving Nthuse over HTTPS. The editor also works over plain HTTP, but
-browsers then turn off a few features: offline use, installing it as an app, saving
-straight back to the opened file (it is downloaded instead) and the copy buttons. On
-localhost everything works as it does over HTTPS.
+AGPL section 13 also requires a modified network application to prominently offer users a way to obtain the corresponding source code. The Nthuse interface should therefore include a clearly visible Source code link to this public repository, not only a link in this README.
 
-The original EdenText deployment is available at
-[edentext.app](https://edentext.app) (it counts visits anonymously with GoatCounter,
-EU-hosted, without cookies or stored IP addresses; the desktop app, the container image,
-the release download and self-built copies contain no counter).
-
-## Embedding
-
-Another web application can show EdenText in an iframe and keep the document itself.
-With `?embed=1` the editor leaves out its own file management. The `embed.js` helper,
-served by every instance, loads files into it and gets them back as ODT, DOCX or PDF;
-see [docs/architecture/embed.md](docs/architecture/embed.md).
-The host can also set the language, theme and accent color, and switch the AI assistant off.
-In embed mode the editor
-shows the EdenText logo and a “Powered by EdenText” notice, which the AGPL terms require
-to stay ([NOTICE.md](NOTICE.md)) and which only a white-label build under the
-[commercial license](LICENSE.commercial.md) leaves out (`VITE_EDENTEXT_ATTRIBUTION=off`).
-
-## Architecture
-
-```mermaid
-flowchart TD
-  Browser[Browser: local, offline-capable app] --> App[Single app shell and Svelte UI]
-  App --> Word[Nthuse Word]
-  App --> Spreadsheet[Nthuse Spreadsheet]
-  App --> Database[Nthuse Database]
-  Word --> Editor[TipTap / ProseMirror editor]
-  Editor <--> Document[Structured documents and page layout]
-  Document <--> WordStorage[Existing Word local storage]
-  Spreadsheet --> Sheet[FortuneSheet React workspace]
-  Sheet <--> SheetStorage[Separate workbook storage]
-  Database --> SQLite[SQLite WebAssembly]
-  SQLite <--> DatabaseStorage[Separate IndexedDB database files]
-  App --> PWA[Service worker and offline assets]
-```
-
-Nthuse runs all three workspaces in one browser deployment. The existing Word editor
-still owns its TipTap model, page layout, ODT/DOCX interchange and document storage.
-Spreadsheet mounts FortuneSheet in a React island, and Database runs SQLite WebAssembly
-with an isolated IndexedDB catalog. A service worker caches the unified application for
-offline use. See the [architecture guides](docs/architecture/) for format and layout
-invariants and the [workspace integration notes](docs/architecture/nthuse-workspaces.md)
-for storage and reference-project decisions.
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Merging
-requires a signed [CLA](CLA.md), checked automatically on every pull request.
-
-### Contributors
-
-Thanks to everyone who helped — with ideas, bug reports, testing and feedback.
-Besides the contributors listed by GitHub, I also want to thank:
-
-Patrick R., [@Deleh](https://github.com/Deleh), [@lukasmwerner](https://github.com/lukasmwerner), [@JinJieBeWater](https://github.com/JinJieBeWater), [@farragoo](https://github.com/farragoo), [@sbvelinga](https://github.com/sbvelinga)
-
-<p>
-<a href="https://github.com/stffnb"><img src="https://github.com/stffnb.png?size=96" width="48" alt="@stffnb"/></a>
-<a href="https://github.com/Camthalion77"><img src="https://github.com/Camthalion77.png?size=96" width="48" alt="@Camthalion77"/></a>
-<a href="https://github.com/ehrensperger-niklas"><img src="https://github.com/ehrensperger-niklas.png?size=96" width="48" alt="@ehrensperger-niklas"/></a>
-<a href="https://github.com/farragoo"><img src="https://github.com/farragoo.png?size=96" width="48" alt="@farragoo"/></a>
-<a href="https://github.com/blairhoddinott"><img src="https://github.com/blairhoddinott.png?size=96" width="48" alt="@blairhoddinott"/></a>
-<a href="https://github.com/Deleh"><img src="https://github.com/Deleh.png?size=96" width="48" alt="@Deleh"/></a>
-<a href="https://github.com/lukasmwerner"><img src="https://github.com/lukasmwerner.png?size=96" width="48" alt="@lukasmwerner"/></a>
-<a href="https://github.com/JinJieBeWater"><img src="https://github.com/JinJieBeWater.png?size=96" width="48" alt="@JinJieBeWater"/></a>
-<a href="https://github.com/sbvelinga"><img src="https://github.com/sbvelinga.png?size=96" width="48" alt="@sbvelinga"/></a>
-</p>
-
-<!-- Append each person to the comma-separated list: name or
-     [@handle](https://github.com/handle); GitHub users also get an avatar link. -->
-
-
-## License
-
-Copyright © 2026 Steffen Becker · Made in Germany
-
-[AGPL-3.0](LICENSE), with an additional term under its section 7(b) for embed mode
-([NOTICE.md](NOTICE.md)). A [commercial license](LICENSE.commercial.md) is available
-for use cases the AGPL does not fit. Bundled fonts and language data keep their
-own licenses — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-
-*Nthuse is a modified fork of EdenText, originally created by Steffen Becker. The
-original project is at [github.com/stffnb/edentext](https://github.com/stffnb/edentext).
-Neither project is affiliated with Microsoft or The Document Foundation. `.docx` and
-`.odt` are supported for interoperability.*
-
-[^1]: Over the wire, compressed: ~1.0 MB of app code, the rest the spell checker with
-    the dictionary for the browser's language and the fonts a page shows; the Greek and
-    Ukrainian dictionaries add ~2.5 and ~1.5 MB. Everything else is fetched and kept for
-    offline use once it is needed; all fonts, dictionaries and thesauri together are
-    ~20 MB, or ~28 MB with the English grammar check.
+For the full legal terms, read the files in this repository:
+- LICENSE
+- [NOTICE.md](NOTICE.md)
+- [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
+<div align="center">
+  <strong>Built in Botswana by Mulax Prime.</strong><br>
+  <a href="https://github.com/mulaxprime">GitHub</a> ·
+  <a href="https://nthuse.vercel.app/">Try Nthuse</a>
+</div>
