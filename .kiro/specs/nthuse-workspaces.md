@@ -1,109 +1,253 @@
 # Spec: Nthuse Multi-Workspace Integration
 
-## Overview
+## Purpose
 
-Nthuse unifies three productivity workspaces — Word, Spreadsheet, and Database — in a single client-side browser application. This spec describes the integration requirements, storage contracts, and routing model that allow all three workspaces to coexist on the same origin without conflicts.
+Nthuse combines three productivity workspaces — Word, Spreadsheet, and Database — in one client-side application.
 
-## Requirements
+This specification records the current implementation, storage contracts, routing behavior, and remaining verification work.
 
-### Routing
+**Important for Kiro:** This is an existing, substantially implemented application. Do not interpret completed tasks as requests to rebuild features. Preserve existing behavior and architecture. Before changing a completed feature, inspect its implementation and tests first.
 
-- [ ] The root URL (`/`) shows the workspace chooser (`Nthuse.svelte`).
-- [ ] `/#/word` mounts Nthuse Word (`App.svelte`) on demand.
-- [ ] `/#/spreadsheet` lazy-loads the Spreadsheet workspace (React island via `WorkbookWorkspace.tsx`).
-- [ ] `/#/database` lazy-loads the Database workspace (SQLite WASM via `src/lib/database/model.ts`).
-- [ ] `?embed=1` bypasses the workspace chooser and enters Word directly, preserving the existing embed contract.
-- [ ] The PWA file-handler action and the Electron shell's file-open windows target `/#/word` so OS-opened documents enter Word directly.
+### Status definitions
 
-### Storage isolation
+- [x] Implemented and supported by inspected source code or automated tests.
+- [ ] Not yet verified in this review. Inspect the implementation before deciding whether work is actually required.
 
-- [ ] Word uses `edentext-*` localStorage and IndexedDB keys exclusively; it must not read or write Spreadsheet or Database keys.
-- [ ] Spreadsheet stores workbooks under `nthuse-spreadsheet-workbooks-v1`.
-- [ ] Database uses a separate IndexedDB database named `nthuse-database-local-v1` with a `databases` object store. It must not share any keys with Word or Spreadsheet.
+An unchecked item does not automatically mean the feature is missing.
 
-### Spreadsheet workspace
+## 1. Product architecture
 
-- [ ] Mounts FortuneSheet as a React island; the Svelte app renders the container, React mounts inside it.
-- [ ] FortuneSheet edits a live `data` matrix; persistence must convert matrix cells to sparse `celldata` records before writing.
-- [ ] Background saves and explicit Save are independent; "Saved" status must be reported only after a successful explicit storage write.
-- [ ] Download and mobile share export a copy without overwriting the browser-stored workbook.
-- [ ] Import validates file extension and size, parses quoted CSV fields, and uses FortuneExcel for XLSX conversion.
+The application uses one Svelte shell:
 
-### Database workspace
+- `src/lib/components/Nthuse.svelte` owns workspace selection and routing.
+- Nthuse Word is loaded from `src/App.svelte`.
+- Nthuse Spreadsheet is loaded through `SpreadsheetWorkspace.svelte`, which hosts the FortuneSheet workspace.
+- Nthuse Database is loaded through `DatabaseWorkspace.svelte`.
+- Spreadsheet and Database workspaces are loaded on demand rather than being required at the initial workspace selection screen.
 
-- [ ] Uses `sql.js` (SQLite compiled to WASM) in the browser; each active database is exported to IndexedDB after edits.
-- [ ] Tables, keys, uniqueness, defaults, range checks and foreign-key constraints are real SQLite schema.
-- [ ] Application metadata (field IDs, query definitions, form designs, report designs) is stored in reserved internal tables.
-- [ ] The visual query builder generates parameterized SQL and reads actual SQLite results.
-- [ ] The SQL learning area permits only read-only statements: `SELECT`, `WITH`, `EXPLAIN`.
-- [ ] Forms that target a table or a single-table saved query save through the same validated record path as the data grid.
-- [ ] Reports query their selected table or saved query and export a PDF.
-- [ ] The workspace can import and export SQLite files.
-- [ ] The workspace starts with a BGCSE relational practice library.
-- [ ] Does not claim `.accdb` compatibility.
+The application uses local browser storage for user work. Work is not automatically synchronized between devices.
 
-### Service worker and offline
+## 2. Routing requirements
 
-- [ ] The service worker precaches the shell and all built JS/CSS/font assets, including lazy workspace chunks.
-- [ ] English and British-English spell dictionaries are precached.
-- [ ] All other dictionaries and thesaurus data are cached on first online access.
+- [x] The root URL (`/`) displays the Nthuse workspace chooser.
+- [x] The chooser displays Nthuse Word, Nthuse Spreadsheet, and Nthuse Database.
+- [x] `/#/word` opens Nthuse Word.
+- [x] `/#/spreadsheet` opens Nthuse Spreadsheet.
+- [x] `/#/database` opens Nthuse Database.
+- [x] Workspace components are loaded on demand.
+- [x] The `?embed=1` URL parameter bypasses the workspace chooser and opens Word directly.
+- [ ] Verify that the PWA file-handler action opens documents directly in `/#/word`.
+- [ ] Verify that Electron file-open events and windows open documents directly in `/#/word`.
 
-### Build
+The embed behavior is implemented in `src/lib/embed/mode.ts` and consumed by `src/lib/components/Nthuse.svelte`.
 
-- [x] `npm run dev`, `npm run check`, and `npm run build` build the in-repository FortuneExcel workspace before starting, checking, or building.
-- [x] FortuneExcel is included in the Nthuse repository; installs and builds do not depend on a sibling checkout.
+## 3. Storage contracts and isolation
 
-## Design
+Each workspace must retain its own storage namespace. A workspace must never overwrite another workspace's documents, workbooks, or databases.
 
-### Routing model
+### Word
 
-```
-Nthuse.svelte (shell)
-  ├─ /          → WorkspaceChooser
-  ├─ /#/word    → App.svelte (lazy mount, TipTap/ProseMirror)
-  ├─ /#/spreadsheet → WorkbookWorkspace.tsx (lazy, React island)
-  └─ /#/database    → Database route (lazy, sql.js WASM)
-```
+- [x] Word retains its existing `edentext-*` storage namespace.
+- [x] The workspace integration test confirms that editing a Word document does not create or overwrite the Spreadsheet and Database localStorage project keys.
+- [ ] Complete an audit of Word's localStorage and IndexedDB keys to verify isolation across every storage operation.
 
-### Storage key contract
+### Spreadsheet
 
-| Workspace | Key type | Key / DB name |
-|---|---|---|
-| Word | localStorage + IndexedDB | `edentext-*` |
-| Spreadsheet | localStorage | `nthuse-spreadsheet-workbooks-v1` |
-| Database | IndexedDB | `nthuse-database-local-v1` |
+- [x] Spreadsheet stores workbooks under `nthuse-spreadsheet-workbooks-v1`.
+- [x] Workbook changes are persisted on the current device.
+- [x] Saved workbooks can be reopened.
+- [x] Spreadsheet persistence retains sparse `celldata` records so workbook contents survive a full-page reload.
 
-### Spreadsheet persistence flow
+### Database
 
-```
-FortuneSheet live data matrix
-  → on save: convert matrix cells to sparse celldata records
-  → write to nthuse-spreadsheet-workbooks-v1
-  → report "Saved" only after write completes
-```
+- [x] Database uses a separate IndexedDB database named `nthuse-database-local-v1`.
+- [x] Its object store is named `databases`.
+- [x] Stored entries include the database ID, name, update time, and exported SQLite bytes.
+- [x] Database changes are persisted separately from Word and Spreadsheet.
+- [x] Database projects can be reopened after a page reload.
 
-### Database architecture
+## 4. Spreadsheet workspace
 
-```
-sql.js WASM (browser thread)
-  ↔ IndexedDB nthuse-database-local-v1 (file catalog + SQLite bytes)
-     databases object store: { id, name, bytes, catalog metadata }
-```
+The Spreadsheet workspace uses FortuneSheet for spreadsheet editing and the in-repository FortuneExcel package for XLSX conversion.
 
-## Tasks
+### Persistence
 
-- [ ] 1. Implement `Nthuse.svelte` workspace chooser shell with hash routing
-- [ ] 2. Add lazy Svelte route for `/#/spreadsheet` that mounts the React island
-- [ ] 3. Add lazy Svelte route for `/#/database` that loads the SQLite WASM workspace
-- [ ] 4. Implement storage isolation: verify no cross-workspace key reads/writes
-- [ ] 5. Implement Spreadsheet persistence (matrix → celldata, background save, explicit save status)
-- [ ] 6. Implement Spreadsheet CSV and XLSX import with FortuneExcel
-- [ ] 7. Implement Database table designer, key/relationship editor
-- [ ] 8. Implement visual query builder (parameterized SQL generation)
-- [ ] 9. Implement read-only SQL learning area
-- [ ] 10. Implement form designer and validated record save path
-- [ ] 11. Implement report designer with PDF export
-- [ ] 12. Implement Database SQLite file import/export
-- [ ] 13. Update service worker to precache all workspace chunks
-- [x] 14. Update Vite build to run the in-repository FortuneExcel workspace build as a pre-build step
-- [ ] 15. Update embed contract to bypass workspace chooser with `?embed=1`
+- [x] FortuneSheet workbook edits are persisted as sparse `celldata` records.
+- [x] Automatic saving and explicit Save are independent operations.
+- [x] Automatic saving does not falsely report that the user has explicitly saved.
+- [x] Explicit Save displays `Saved` only after the storage write succeeds.
+- [x] Storage failures display a failure status rather than a successful save message.
+- [x] Saved workbook content survives a full-page reload.
+
+### Import and export
+
+- [x] CSV import supports quoted commas, escaped quotes, and multiline cells.
+- [x] Invalid CSV input is rejected without replacing existing workbook data.
+- [x] XLSX import uses the FortuneExcel package.
+- [x] XLSX import retains the source worksheet name and cell values in the tested fixture.
+- [x] Import validates file size and rejects files larger than the supported 20 MB limit.
+- [x] XLSX download produces a separate file copy.
+- [x] CSV download remains available.
+- [x] Mobile file sharing exports a copy without replacing the browser-stored workbook.
+
+### Mobile behavior
+
+- [x] Spreadsheet controls are checked at a phone-sized viewport.
+- [x] Spreadsheet cell editing and automatic storage are checked at a phone-sized viewport.
+
+## 5. Database workspace
+
+The Database workspace uses `sql.js`, which runs SQLite through WebAssembly in the browser.
+
+### SQLite storage and schema
+
+- [x] SQLite is initialized in the browser using the packaged WASM file.
+- [x] Database exports its SQLite bytes to its separate IndexedDB catalog after changes.
+- [x] Tables are real SQLite tables.
+- [x] Primary keys are enforced by SQLite.
+- [x] Unique fields are enforced by SQLite.
+- [x] Required fields use SQLite `NOT NULL` constraints where appropriate.
+- [x] Default values are represented in the SQLite schema.
+- [x] Numeric and yes/no fields receive type-related checks.
+- [x] Minimum and maximum field values generate SQLite `CHECK` constraints.
+- [x] Relationships generate real SQLite foreign-key constraints.
+- [x] One-to-one relationships enforce uniqueness on the related side.
+- [x] SQLite foreign-key checks run after project persistence.
+
+### Internal metadata
+
+Application metadata is stored in reserved SQLite tables:
+
+- `__nthuse_workspace`
+- `__nthuse_saved_queries`
+- `__nthuse_forms`
+- `__nthuse_reports`
+
+- [x] Workspace schema and project metadata are stored in reserved internal tables.
+- [x] Saved query definitions are stored in SQLite.
+- [x] Form definitions are stored in SQLite.
+- [x] Report definitions are stored in SQLite.
+- [x] Metadata and records survive SQLite export and reopening.
+
+### Query builder
+
+- [x] The visual query builder generates SQL from selected fields and relationships.
+- [x] Queries support connected table joins.
+- [x] Filter values are passed separately as SQL parameters rather than interpolated into query strings.
+- [x] Queries support filtering and sorting.
+- [x] Query results are read from the actual SQLite database.
+- [x] Saved query definitions can be reopened.
+
+### SQL learning area
+
+- [x] The SQL learning area accepts read-only `SELECT`, `WITH`, and `EXPLAIN` queries.
+- [x] The read-only validator rejects write and schema-changing statements.
+- [x] SQL validation occurs before the application calls SQLite execution.
+- [x] The SQL learning area runs one statement at a time.
+
+The implementation is in `src/lib/database/queries.ts` and `src/lib/components/DatabaseWorkspace.svelte`.
+
+### Forms
+
+- [x] Forms can be designed for a database table.
+- [x] Forms can use a supported single-table saved query as their source.
+- [x] Form records pass through the validated record-handling path.
+- [x] Invalid foreign-key references are rejected.
+- [x] Valid form submissions create records in SQLite.
+- [x] Query-based forms display records matching their source query.
+
+### Reports
+
+- [x] Reports can use a saved query as their source.
+- [x] Reports can preview records returned from SQLite.
+- [x] Report designs can be saved and reopened.
+- [x] Reports support grouping and sorting.
+- [x] Reports can be exported as PDF files.
+- [x] The browser print/PDF flow remains available.
+
+### SQLite files and practice data
+
+- [x] The Database workspace can export SQLite database files.
+- [x] The Database workspace can import SQLite database files.
+- [x] SQLite files are checked with `PRAGMA integrity_check` during validation.
+- [x] Export and re-import preserve the tested tables, records, relationships, and saved query metadata.
+- [x] The workspace includes a BGCSE relational practice library.
+- [x] Nthuse uses SQLite; it does not claim Microsoft Access `.accdb` compatibility.
+
+## 6. Offline and service-worker behavior
+
+Nthuse is designed to continue working offline after required application resources have been cached.
+
+- [x] The production service worker controls the unified Nthuse site.
+- [x] The workspace integration test confirms that Word, Spreadsheet, and Database can open offline after the workspaces have first been visited online.
+- [x] The Database workspace can reopen a saved project and run a saved relational query offline.
+- [ ] Verify that the service worker precaches the application shell and all required built JavaScript, CSS, font, and lazy-workspace assets during installation.
+- [ ] Verify that English and British-English spell dictionaries are precached.
+- [ ] Verify that other dictionaries and thesaurus data are cached on first online access.
+
+Do not claim that every resource is available on a first visit without an internet connection. Offline availability depends on the required resources having been cached.
+
+## 7. Build and repository structure
+
+FortuneExcel is included inside this repository as an npm workspace at:
+
+`packages/fortune-excel`
+
+- [x] FortuneExcel is included in the Nthuse repository.
+- [x] Builds do not depend on a separate sibling checkout.
+- [x] `npm run dev` builds the in-repository FortuneExcel workspace before starting the application.
+- [x] `npm run check` builds the in-repository FortuneExcel workspace before checking the application.
+- [x] `npm run build` builds the in-repository FortuneExcel workspace before building the application.
+
+Keep the repository self-contained. Do not restore the old sibling-directory dependency.
+
+## 8. Verification evidence
+
+The workspace integration test is:
+
+`tests/workspaces/run.mjs`
+
+The Database model and SQLite tests are:
+
+`tests/database.test.ts`
+
+The relevant implementation files include:
+
+- `src/lib/components/Nthuse.svelte`
+- `src/lib/components/SpreadsheetWorkspace.svelte`
+- `src/lib/components/DatabaseWorkspace.svelte`
+- `src/lib/database/model.ts`
+- `src/lib/database/sqlite.ts`
+- `src/lib/database/queries.ts`
+- `src/lib/embed/mode.ts`
+- `packages/fortune-excel/`
+
+The inspected integration test covers routing, local persistence, Spreadsheet import/export, database tables, queries, forms, reports, SQLite file import/export, phone-sized controls, and offline workspace access.
+
+The Database tests cover CSV parsing, constraints, relationships, query generation, and SQLite persistence.
+
+## 9. Remaining verification tasks
+
+These are the only items in this specification that remain open after this review:
+
+- [ ] Verify PWA file-handler routing to Word.
+- [ ] Verify Electron file-open routing to Word.
+- [ ] Audit Word localStorage and IndexedDB isolation completely.
+- [ ] Verify the service worker's initial precache list includes every required lazy-workspace asset.
+- [ ] Verify English and British-English spell dictionary precaching.
+- [ ] Verify first-online-access caching for other dictionaries and thesaurus data.
+
+Do not implement these blindly. Inspect the existing source and tests first. If an item is already implemented, add or identify evidence and update its status instead of rebuilding it.
+
+## 10. Development rules
+
+1. Preserve the single-site, three-workspace architecture.
+2. Keep storage isolated between Word, Spreadsheet, and Database.
+3. Do not replace working workspace implementations with new ones.
+4. Do not introduce a server dependency for normal local document, workbook, or database editing.
+5. Preserve offline behavior after the necessary resources have been cached.
+6. Preserve the existing product name and Nthuse branding.
+7. Keep the SQLite implementation distinct from Microsoft Access. Do not claim `.accdb` compatibility.
+8. Add regression tests when changing routing, persistence, import/export, SQL validation, or offline behavior.
+9. Run the relevant tests and build checks after implementation changes.
+10. Update this specification when verified implementation status changes.
