@@ -37,7 +37,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "@tsconfig/svelte": "^5.0.8",
     "@types/react": "^18.3.31",
-    "@types/react-dom": "^18.3.7",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.0",
     "dictionary-de": "^3.0.0",
@@ -93,7 +93,7 @@
     "jspdf": "^4.2.1",
     "odf-kit": "^0.14.5",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react-dom": "^19.3.1",
     "sql.js": "^1.14.2",
     "utif2": "^4.1.0"
   },
