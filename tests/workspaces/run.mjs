@@ -84,12 +84,52 @@ try {
   check(await page.locator('.fortune-sheet-canvas').count() > 0, 'FortuneSheet workbook mounts inside Nthuse');
   await waitFor(() => JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]').length > 0, null, 10_000);
   await waitFor(() => document.querySelector('[data-testid="automatic-save-state"]')?.dataset.saveState === 'current', null, 10_000);
+  check((await page.locator('.automatic-save-desktop').textContent()).startsWith('Automatic storage: Changes stored automatically'),
+    'Spreadsheet retains the detailed automatic-storage status on desktop');
   check(await page.locator('[data-testid="manual-save-state"]').innerText() === 'Not saved manually',
     'automatic storage does not show a manual Saved confirmation');
   check(await page.locator('[data-testid="save-location"]').innerText() === 'This device → Nthuse → Spreadsheets',
     'Spreadsheet names its actual browser-storage location');
   check((await page.locator('.save-reopen-hint').innerText()).includes('Open a saved spreadsheet'),
     'Spreadsheet explains how to reopen saved work');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const summaryCanvas = page.locator('.fortune-sheet-canvas').last();
+  const summaryRect = await summaryCanvas.boundingBox();
+  if (!summaryRect) throw new Error('FortuneSheet canvas is not visible at phone size');
+  await page.mouse.click(summaryRect.x + 80, summaryRect.y + 30);
+  await page.keyboard.type('6000');
+  await page.keyboard.press('Enter');
+  await waitFor(() => document.querySelector('.fortune-name-box')?.innerText === 'A2', null);
+  await page.keyboard.type('6000');
+  await page.keyboard.press('Enter');
+  await waitFor(() => document.querySelector('.fortune-name-box')?.innerText === 'A3', null);
+  await page.keyboard.type('=SUM(A1:A2)');
+  await page.keyboard.press('Enter');
+  await waitFor(() => document.querySelector('.fortune-name-box')?.innerText === 'A4', null);
+  await page.keyboard.press('ArrowUp');
+  await waitFor(() => document.querySelector('#luckysheet-functionbox-cell')?.textContent?.trim() === '=SUM(A1:A2)', null);
+  await waitFor(() => {
+    const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+    const cell = records[0]?.sheets?.[0]?.celldata?.find((item) => item.r === 2 && item.c === 0);
+    return cell?.v?.f === '=SUM(A1:A2)' && cell.v.v === 12000;
+  }, null);
+  await waitFor(() => {
+    const summary = document.querySelector('.luckysheet-sheet-selection-calInfo')?.textContent ?? '';
+    return summary.includes('Sum: 12000.00') || summary.includes('Sum: 1万2000.00');
+  }, null);
+  const phoneSelectionSummary = await page.locator('.luckysheet-sheet-selection-calInfo').innerText();
+  check(phoneSelectionSummary.includes('12000.00') && !phoneSelectionSummary.includes('万'),
+    'mobile Spreadsheet selection summary uses ordinary English number formatting for SUM');
+  const summaryFormula = await page.evaluate(() => {
+    const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+    return records[0]?.sheets?.[0]?.celldata?.find((item) => item.r === 2 && item.c === 0)?.v;
+  });
+  check(summaryFormula?.f === '=SUM(A1:A2)' && summaryFormula?.v === 12000,
+    'mobile selection-summary formatting does not alter the stored SUM formula or result');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole('button', { name: 'New', exact: true }).click();
+  await waitFor(() => JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]').length >= 2, null, 10_000);
 
   const workbookName = 'A1 persistence regression';
   const cellValue = 'Nthuse A1 reload value';
@@ -136,12 +176,99 @@ try {
     cellValue);
   check(true, 'A1 exact-value regression: edit, wait for confirmed save, full-page reload, and read A1');
 
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.workspace-card', { timeout: 20_000 });
+  await page.evaluate((expectedName) => {
+    const key = 'nthuse-spreadsheet-workbooks-v1';
+    const records = JSON.parse(localStorage.getItem(key) ?? '[]');
+    const workbook = records.find((item) => item.name === expectedName);
+    if (!workbook?.sheets?.[0]) throw new Error('Saved spreadsheet fixture is missing');
+    const sheet = workbook.sheets[0];
+    sheet.celldata = (sheet.celldata ?? []).filter((cell) => !(cell.c === 0 && cell.r < 3));
+    sheet.celldata.push(
+      { r: 0, c: 0, v: { v: 1, m: '1' } },
+      { r: 1, c: 0, v: { v: 2, m: '2', f: '=A1+1' } },
+    );
+    localStorage.setItem(key, JSON.stringify(records));
+  }, workbookName);
+  await page.goto(`${origin}/#/spreadsheet`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.fortune-container', { timeout: 30_000 });
+  const fillCanvas = page.locator('.fortune-sheet-canvas').last();
+  const fillCanvasRect = await fillCanvas.boundingBox();
+  if (!fillCanvasRect) throw new Error('FortuneSheet canvas is not visible for formula fill');
+  await page.mouse.click(fillCanvasRect.x + 80, fillCanvasRect.y + 30);
+  await page.keyboard.press('ArrowDown');
+  await waitFor(() => document.querySelector('#luckysheet-functionbox-cell')?.textContent?.trim() === '=A1+1', null);
+  const fillResult = await page.evaluate(() => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 1 });
+    const fillHandle = document.querySelector('.luckysheet-cs-fillhandle');
+    const selection = fillHandle?.parentElement;
+    if (!(fillHandle instanceof HTMLElement) || !selection) throw new Error('FortuneSheet fill handle is not visible');
+
+    const handleRect = fillHandle.getBoundingClientRect();
+    const selectionRect = selection.getBoundingClientRect();
+    const startX = handleRect.left + handleRect.width / 2;
+    const startY = handleRect.top + handleRect.height / 2;
+    const endY = startY + selectionRect.height * 1.5;
+    const menuEvent = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: startX,
+      clientY: startY,
+    });
+    fillHandle.dispatchEvent(menuEvent);
+
+    const touch = (y) => new Touch({
+      identifier: 17,
+      target: fillHandle,
+      clientX: startX,
+      clientY: y,
+      screenX: startX,
+      screenY: y,
+    });
+    const start = touch(startY);
+    fillHandle.dispatchEvent(new TouchEvent('touchstart', {
+      bubbles: true,
+      cancelable: true,
+      touches: [start],
+      changedTouches: [start],
+    }));
+    const move = touch(endY);
+    document.dispatchEvent(new TouchEvent('touchmove', {
+      bubbles: true,
+      cancelable: true,
+      touches: [move],
+      changedTouches: [move],
+    }));
+    document.dispatchEvent(new TouchEvent('touchend', {
+      bubbles: true,
+      cancelable: true,
+      touches: [],
+      changedTouches: [move],
+    }));
+    return menuEvent.defaultPrevented;
+  });
+  check(fillResult, 'Spreadsheet blocks a fill-handle context menu without suppressing sheet menus generally');
+  await waitFor(({ expectedName }) => {
+    const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+    const workbook = records.find((item) => item.name === expectedName);
+    const filledCell = workbook?.sheets?.[0]?.celldata?.find((cell) => cell.r === 2 && cell.c === 0);
+    return filledCell?.v?.f === '=A2+1';
+  }, { expectedName: workbookName });
+  const filledFormula = await page.evaluate((expectedName) => {
+    const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+    const workbook = records.find((item) => item.name === expectedName);
+    return workbook?.sheets?.[0]?.celldata?.find((cell) => cell.r === 2 && cell.c === 0)?.v?.f;
+  }, workbookName);
+  check(filledFormula === '=A2+1', 'Android-style touch fill copies and adjusts the formula into the cell below');
+
   await page.getByRole('button', { name: 'New', exact: true }).click();
   await waitFor(() => JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]').length >= 2, null, 10_000);
   await page.locator('select[aria-label="Open a saved spreadsheet"]').selectOption({ label: workbookName });
   await waitFor((expected) => document.querySelector('input[aria-label="Spreadsheet name"]')?.value === expected, workbookName);
   check(await page.locator('.fortune-sheet-canvas').count() > 0, 'saved workbook reopens from the saved-spreadsheet menu');
 
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
     Object.defineProperty(window, '__nthuseOriginalSetItem', { value: original, configurable: true });
@@ -153,10 +280,13 @@ try {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await waitFor(() => document.querySelector('[data-testid="manual-save-state"]')?.textContent?.trim() === 'Save failed', null, 10_000);
   check(true, 'Spreadsheet storage failure displays Save failed and not Saved');
+  check((await page.locator('.automatic-save-mobile').textContent()) === 'Save failed',
+    'phone status displays a compact automatic-save failure message');
   await page.evaluate(() => {
     Storage.prototype.setItem = window.__nthuseOriginalSetItem;
     delete window.__nthuseOriginalSetItem;
   });
+  await page.setViewportSize({ width: 1400, height: 1000 });
 
   const fixture = resolve(ROOT, 'packages/fortune-excel/test/fixtures/xls_preview.xlsx');
   await page.locator('.spreadsheet-workspace input[type="file"]').first().setInputFiles(fixture);
@@ -210,6 +340,21 @@ try {
     'large-file guard rejects over-20-MB imports without replacing the open workbook');
 
   await page.setViewportSize({ width: 390, height: 844 });
+  check((await page.locator('.automatic-save-mobile').textContent()) === 'Saved',
+    'Spreadsheet uses a compact automatic Saved status on phones');
+  check(await page.locator('[data-testid="automatic-save-state"] .visually-hidden').textContent() === 'Automatic storage: Changes stored automatically',
+    'compact save status retains its full accessible explanation');
+  check(await page.locator('[data-testid="manual-save-state"]').innerText() === 'Not saved manually',
+    'compact automatic status remains distinct from manual Save confirmation');
+  const phoneSaveDetailsFit = await page.locator('.save-details').evaluate((details) => {
+    const bounds = details.getBoundingClientRect();
+    return details.scrollWidth <= details.clientWidth
+      && [...details.children].every((child) => {
+        const childBounds = child.getBoundingClientRect();
+        return childBounds.left >= bounds.left - 1 && childBounds.right <= bounds.right + 1;
+      });
+  });
+  check(phoneSaveDetailsFit, 'Spreadsheet save details fit the phone toolbar without horizontal overflow');
   const phoneButtonsFit = await page.locator('.file-actions button').evaluateAll((buttons) => buttons.every((button) => {
     const box = button.getBoundingClientRect();
     return box.width >= 40 && box.left >= 0 && box.right <= window.innerWidth + 1;
@@ -220,7 +365,12 @@ try {
   await page.mouse.click(phoneCanvas.x + 80, phoneCanvas.y + 30);
   await page.keyboard.type('Phone edit');
   await page.keyboard.press('Enter');
+  await waitFor(() => document.querySelector('[data-testid="automatic-save-state"]')?.dataset.saveState === 'saving', null, 10_000);
+  check((await page.locator('.automatic-save-mobile').textContent()) === 'Saving…',
+    'phone status displays a compact automatic-saving message');
   await waitFor(() => document.querySelector('[data-testid="automatic-save-state"]')?.dataset.saveState === 'current', null, 10_000);
+  check((await page.locator('.automatic-save-mobile').textContent()) === 'Saved',
+    'phone status displays a compact automatic-saved message');
   check(true, 'Spreadsheet cell editing and automatic storage work at phone size');
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });

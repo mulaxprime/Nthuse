@@ -10,6 +10,7 @@ import {
   transformFortuneToExcel,
 } from '@corbe30/fortune-excel';
 import type { IFileType } from '@corbe30/fortune-excel/dist/common/ICommon';
+import { installFillHandleTouchSupport } from './touchFillHandle';
 import '@fortune-sheet/react/dist/index.css';
 import './workbookWorkspace.css';
 
@@ -83,6 +84,7 @@ function WorkbookWorkspace() {
   const [transferMessage, setTransferMessage] = useState('');
   const [error, setError] = useState('');
   const sheetRef = useRef<WorkbookInstance>(null);
+  const workbookContainerRef = useRef<HTMLDivElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
   const saveRevision = useRef(0);
   const documentsRef = useRef(documents);
@@ -90,6 +92,12 @@ function WorkbookWorkspace() {
   const latest = useRef({ documents, activeId, name, sheets });
   latest.current = { documents, activeId, name, sheets };
   const toolbarItems = [importToolBarItem(), exportToolBarItem()];
+
+  useEffect(() => {
+    const container = workbookContainerRef.current;
+    if (!container) return;
+    return installFillHandleTouchSupport(container, () => sheetRef.current);
+  }, []);
 
   const markPendingSave = useCallback(() => {
     saveRevision.current += 1;
@@ -282,7 +290,15 @@ function WorkbookWorkspace() {
         </div>
         <div className="save-details" role="status" aria-live="polite">
           <span className="automatic-save-label" data-testid="automatic-save-state" data-save-state={automaticStorageState}>
-            Automatic storage: {automaticStorageState === 'saving' ? 'Saving…' : automaticStorageState === 'current' ? 'Changes stored automatically' : 'Automatic storage failed'}
+            <span className="automatic-save-desktop" aria-hidden="true">
+              Automatic storage: {automaticStorageState === 'saving' ? 'Saving…' : automaticStorageState === 'current' ? 'Changes stored automatically' : 'Automatic storage failed'}
+            </span>
+            <span className="automatic-save-mobile" aria-hidden="true">
+              {automaticStorageState === 'saving' ? 'Saving…' : automaticStorageState === 'current' ? 'Saved' : 'Save failed'}
+            </span>
+            <span className="visually-hidden">
+              Automatic storage: {automaticStorageState === 'saving' ? 'Saving changes to this device' : automaticStorageState === 'current' ? 'Changes stored automatically' : 'Automatic storage failed'}
+            </span>
           </span>
           <strong className="manual-save-label" data-testid="manual-save-state" data-save-state={manualSaveState}>
             {manualSaveState === 'saving' ? 'Saving…' : manualSaveState === 'saved' ? 'Saved' : manualSaveState === 'failed' ? 'Save failed' : 'Not saved manually'}
@@ -305,10 +321,11 @@ function WorkbookWorkspace() {
         onChange={(event) => void importFile(event.currentTarget.files?.[0])}
       />
       <FortuneExcelHelper setKey={setWorkbookKey} setSheets={setSheets} sheetRef={sheetRef} />
-      <div className="fortune-workbook" aria-label="Spreadsheet editor">
+      <div ref={workbookContainerRef} className="fortune-workbook" aria-label="Spreadsheet editor">
         <Workbook
           key={workbookKey}
           data={sheets}
+          lang="en"
           ref={sheetRef}
           onChange={updateSheets}
           customToolbarItems={toolbarItems}

@@ -48,6 +48,7 @@
 .file-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .save-details { display: flex; min-width: 210px; max-width: 420px; flex-direction: column; gap: 3px; margin-left: auto; color: #526873; font-size: 0.72rem; line-height: 1.3; }
 .automatic-save-label { color: #526873; }
+.automatic-save-mobile { display: none; }
 .automatic-save-label[data-save-state="failed"],
 .manual-save-label[data-save-state="failed"] { color: #a33131; }
 .manual-save-label { font-size: 0.82rem; }
@@ -67,8 +68,11 @@
   .spreadsheet-toolbar button,
   .spreadsheet-toolbar select,
   .spreadsheet-toolbar input { min-height: 42px; font-size: 0.9rem; }
-  .save-details { flex: 1 0 100%; max-width: none; margin: 2px; font-size: 0.78rem; }
-  .save-details > span { overflow-wrap: anywhere; }
+  .save-details { display: grid; flex: 1 0 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: none; margin: 2px; font-size: 0.78rem; }
+  .save-details > span { min-width: 0; overflow-wrap: anywhere; }
+  .automatic-save-desktop { display: none; }
+  .automatic-save-mobile { display: inline; }
+  .save-reopen-hint { grid-column: 1 / -1; }
   .spreadsheet-feedback { flex-basis: 100%; }
 }
 
