@@ -5,11 +5,13 @@
     top,
     left,
     items,
+    autoFocus = true,
     onClose,
   }: {
     top: number;
     left: number;
     items: MenuEntry[];
+    autoFocus?: boolean;
     onClose: () => void;
   } = $props();
 
@@ -49,7 +51,7 @@
   // that runs off-screen. Measured from the layout box (offset*), not getBoundingClientRect,
   // so the flip transform below can't feed back into the next measurement.
   $effect(() => {
-    void [top, left, items];
+    void [top, left, items, autoFocus];
     if (!menuEl) return;
     const parent = menuEl.offsetParent as HTMLElement | null;
     const pr = parent?.getBoundingClientRect();
@@ -57,7 +59,7 @@
     const y = (pr?.top ?? 0) + menuEl.offsetTop - (parent?.scrollTop ?? 0);
     flipX = x + menuEl.offsetWidth > window.innerWidth - 4;
     flipY = y + menuEl.offsetHeight > window.innerHeight - 4;
-    menuEl.focus({ preventScroll: true });
+    if (autoFocus) menuEl.focus({ preventScroll: true });
   });
 
   // Measured against the trigger, which the flip classes do not move.

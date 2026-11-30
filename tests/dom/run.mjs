@@ -62,7 +62,120 @@ try {
     `Ctrl+S on an unsaved document asks for the format (${firstSave.suggestedFilename()})`);
   check(!(await holdsOn()), 'the saved document lets the tab close again');
 
-  // A multi-page corpus document, through the file input (no picker in headless).
+  // Native selection changes the DOM first; the editor state must follow it before a
+  // custom menu can move focus. Include a real pagination widget between paragraphs.
+  const savedContent = await page.evaluate(() => {
+    const ed = document.querySelector('.tiptap').editor;
+    const saved = ed.getJSON();
+    ed.commands.setContent({ type: 'doc', content: [
+      { type: 'paragraph', content: [{ type: 'text', text: 'First paragraph' }] },
+      { type: 'paragraph', content: [{ type: 'text', text: 'Second paragraph' }] },
+      { type: 'paragraph', attrs: { breakBefore: 'page' }, content: [{ type: 'text', text: 'After page break' }] },
+    ] });
+    return saved;
+  });
+  await page.waitForSelector('.tiptap [data-page-break-spacer]', { timeout: 15_000 });
+  const setDOMRange = (startIndex, startOffset, endIndex, endOffset) => page.evaluate(
+    ({ startIndex, startOffset, endIndex, endOffset }) => {
+      const root = document.querySelector('.tiptap');
+      const paragraphs = [...root.querySelectorAll('p')];
+      const range = document.createRange();
+      range.setStart(paragraphs[startIndex].firstChild, startOffset);
+      range.setEnd(paragraphs[endIndex].firstChild, endOffset);
+      const selection = root.ownerDocument.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    },
+    { startIndex, startOffset, endIndex, endOffset },
+  );
+  await page.evaluate(() => document.querySelector('.tiptap').editor.view.focus());
+  await page.evaluate(() => {
+    const root = document.querySelector('.tiptap');
+    const selection = root.ownerDocument.getSelection();
+    selection.removeAllRanges();
+    selection.selectAllChildren(root);
+  });
+  await page.waitForFunction(() => {
+    const ed = document.querySelector('.tiptap').editor;
+    return ed.state.selection.from === 1 && ed.state.selection.to === ed.state.doc.content.size - 1;
+  }, null, { timeout: 5000 }).catch(() => {});
+  const allSelected = await page.evaluate(() => {
+    const ed = document.querySelector('.tiptap').editor;
+    return { from: ed.state.selection.from, to: ed.state.selection.to, end: ed.state.doc.content.size - 1 };
+  });
+  check(allSelected.from === 1 && allSelected.to === allSelected.end,
+    `native Select All reaches the full ProseMirror document (${allSelected.from}–${allSelected.to}/${allSelected.end})`);
+
+  await setDOMRange(1, 0, 1, 'Second paragraph'.length);
+  await page.waitForFunction(() => {
+    const ed = document.querySelector('.tiptap').editor, sel = ed.state.selection;
+    return !sel.empty && ed.state.doc.textBetween(sel.from, sel.to) === 'Second paragraph';
+  }, null, { timeout: 5000 }).catch(() => {});
+  const paragraphSelection = await page.evaluate(() => {
+    const ed = document.querySelector('.tiptap').editor, sel = ed.state.selection;
+    return { empty: sel.empty, text: ed.state.doc.textBetween(sel.from, sel.to) };
+  });
+  check(!paragraphSelection.empty && paragraphSelection.text === 'Second paragraph',
+    `native paragraph selection updates ProseMirror state (${paragraphSelection.text})`);
+  await page.evaluate(() => document.querySelector('.tiptap').editor.chain().focus().toggleBold().run());
+  const boldSelection = await page.evaluate(() => {
+    const paragraphs = document.querySelector('.tiptap').editor.getJSON().content;
+    return {
+      selected: paragraphs[1].content.every((n) => n.marks?.some((m) => m.type === 'bold')),
+      untouched: !paragraphs[0].content.some((n) => n.marks?.some((m) => m.type === 'bold')),
+    };
+  });
+  check(boldSelection.selected && boldSelection.untouched,
+    'Bold applies to the selected paragraph and leaves other text unchanged');
+
+  await setDOMRange(0, 0, 2, 'After page break'.length);
+  await page.waitForFunction(() => {
+    const ed = document.querySelector('.tiptap').editor, sel = ed.state.selection;
+    return !sel.empty && ed.state.doc.textBetween(sel.from, sel.to) === 'First paragraphSecond paragraphAfter page break';
+  }, null, { timeout: 5000 }).catch(() => {});
+  const crossPageSelection = await page.evaluate(() => {
+    const ed = document.querySelector('.tiptap').editor, sel = ed.state.selection;
+    return { empty: sel.empty, text: ed.state.doc.textBetween(sel.from, sel.to), spacer: !!ed.view.dom.querySelector('[data-page-break-spacer]') };
+  });
+  check(!crossPageSelection.empty && crossPageSelection.spacer
+    && crossPageSelection.text === 'First paragraphSecond paragraphAfter page break',
+  `native selection crosses a page break in ProseMirror state (${crossPageSelection.text})`);
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 1 });
+    const paragraph = document.querySelector('.tiptap p');
+    const rect = paragraph.getBoundingClientRect();
+    paragraph.dispatchEvent(new MouseEvent('contextmenu', {
+      bubbles: true, cancelable: true, button: 2, clientX: rect.left + 5, clientY: rect.top + 5,
+    }));
+  });
+  await page.waitForSelector('.cm-menu', { timeout: 5000 });
+  const touchMenuFocus = await page.evaluate(() => ({
+    editorFocused: document.querySelector('.tiptap').editor.view.hasFocus(),
+    selection: !document.querySelector('.tiptap').editor.state.selection.empty,
+  }));
+  check(touchMenuFocus.editorFocused && touchMenuFocus.selection,
+    'a custom menu on a touch-capable device preserves editor focus and selection');
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 0 });
+    const paragraph = document.querySelector('.tiptap p');
+    const rect = paragraph.getBoundingClientRect();
+    paragraph.dispatchEvent(new MouseEvent('contextmenu', {
+      bubbles: true, cancelable: true, button: 2, clientX: rect.left + 5, clientY: rect.top + 5,
+    }));
+  });
+  await page.waitForSelector('.cm-menu', { timeout: 5000 });
+  const mouseMenuFocus = await page.evaluate(() => ({
+    menuFocused: document.activeElement?.getAttribute('role') === 'menu',
+    menuExists: !!document.querySelector('.cm-menu'),
+  }));
+  check(mouseMenuFocus.menuExists && mouseMenuFocus.menuFocused,
+    'desktop mouse context menus still open and receive keyboard focus');
+  await page.keyboard.press('Escape');
+
+  await page.evaluate((content) => document.querySelector('.tiptap').editor.commands.setContent(content), savedContent);
   await page.setInputFiles('input.file-input[accept*=".odt"]', join(ROOT, 'tests/corpus/05-breaks.odt'));
   await page.waitForFunction(() => (document.querySelector('.tiptap')?.textContent ?? '').length > 200,
     null, { timeout: 30_000 });

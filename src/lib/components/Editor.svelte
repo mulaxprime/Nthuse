@@ -608,12 +608,18 @@ import { EMPTY_PAGE_DECOR, type PageDecor } from '../storage/pageDecor';
   }
 
   // --- Right-click context menu (text menu, spelling suggestions merged in) ---
-  let ctxMenu = $state<{ top: number; left: number; items: MenuEntry[] } | null>(null);
+  let ctxMenu = $state<{ top: number; left: number; items: MenuEntry[]; autoFocus: boolean } | null>(null);
   let recentTouchInput: RecentTouchInput | null = null;
   // The misspelled range the open menu's suggestions belong to.
   let spellTarget: { from: number; to: number; word: string } | null = null;
   // The grammar finding the open menu's fixes belong to.
   let grammarTarget: { from: number; to: number; message: string; text: string; fixes: GrammarFix[] } | null = null;
+
+  function hasDOMTextSelection(view: EditorView): boolean {
+    const selection = view.dom.ownerDocument.getSelection();
+    return !!selection && !selection.isCollapsed && !!selection.anchorNode && !!selection.focusNode
+      && view.dom.contains(selection.anchorNode) && view.dom.contains(selection.focusNode);
+  }
 
   function openContextMenu(event: MouseEvent, pane: number) {
     if (isTouchContextMenu(event, recentTouchInput, performance.now())) return;
@@ -629,10 +635,12 @@ import { EMPTY_PAGE_DECOR, type PageDecor } from '../storage/pageDecor';
     if (target.closest('.image-node, .textbox-node')) return; // own floating toolbars
     event.preventDefault();
 
+    if (view.hasFocus()) (view as unknown as { domObserver: { flush(): void } }).domObserver.flush();
+    const hasSelection = hasDOMTextSelection(view);
     const coords = view.posAtCoords({ left: event.clientX, top: event.clientY });
     const sel = view.state.selection;
     // A selection the click lands inside is kept, otherwise the caret moves.
-    if (coords && (sel.empty || coords.pos < sel.from || coords.pos > sel.to)) {
+    if (!hasSelection && coords && (sel.empty || coords.pos < sel.from || coords.pos > sel.to)) {
       view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(coords.pos))));
     }
 
@@ -670,6 +678,7 @@ import { EMPTY_PAGE_DECOR, type PageDecor } from '../storage/pageDecor';
       top: event.clientY - cRect.top + container.scrollTop,
       left: event.clientX - cRect.left + container.scrollLeft,
       items: buildContextMenu(ed, { spell, grammar }),
+      autoFocus: !(navigator.maxTouchPoints > 0 && hasSelection),
     };
   }
 
@@ -2028,6 +2037,7 @@ import { EMPTY_PAGE_DECOR, type PageDecor } from '../storage/pageDecor';
       top={ctxMenu.top}
       left={ctxMenu.left}
       items={ctxMenu.items}
+      autoFocus={ctxMenu.autoFocus}
       onClose={() => (ctxMenu = null)}
     />
   {/if}

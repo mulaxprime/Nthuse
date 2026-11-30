@@ -10,7 +10,7 @@ export function isTouchContextMenu(
   now: number,
 ): boolean {
   const pointerType = (event as MouseEvent & { pointerType?: string }).pointerType;
-  if (pointerType) return pointerType === 'touch';
+  if (pointerType === 'touch') return true;
   if (!recentTouch || now - recentTouch.at > TOUCH_CONTEXT_MENU_WINDOW_MS || now < recentTouch.at) return false;
   return Math.hypot(event.clientX - recentTouch.x, event.clientY - recentTouch.y) <= TOUCH_CONTEXT_MENU_RADIUS_PX;
 }

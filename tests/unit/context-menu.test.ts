@@ -28,19 +28,29 @@ const item = (entries: MenuEntry[], label: string) =>
 
 describe('context menu input origin', () => {
   const menuEvent = (x = 40, y = 60) => new MouseEvent('contextmenu', { clientX: x, clientY: y });
+  const pointerMenuEvent = (pointerType: string, x = 40, y = 60) => {
+    const event = menuEvent(x, y);
+    Object.defineProperty(event, 'pointerType', { value: pointerType });
+    return event;
+  };
 
-  it('recognizes touch-originated context menus and leaves mouse right-clicks alone', () => {
-    const touchEvent = menuEvent();
-    Object.defineProperty(touchEvent, 'pointerType', { value: 'touch' });
-    expect(isTouchContextMenu(touchEvent, null, 500)).toBe(true);
-    expect(isTouchContextMenu(menuEvent(), null, 500)).toBe(false);
+  it('recognizes touch pointer context menus', () => {
+    expect(isTouchContextMenu(pointerMenuEvent('touch'), null, 500)).toBe(true);
   });
 
-  it('uses a nearby recent touch when contextmenu has no pointer type', () => {
+  it('recognizes a mouse-typed context menu near a recent touch', () => {
     const recentTouch = { x: 40, y: 60, at: 100 };
-    expect(isTouchContextMenu(menuEvent(45, 55), recentTouch, 500)).toBe(true);
-    expect(isTouchContextMenu(menuEvent(100, 100), recentTouch, 500)).toBe(false);
-    expect(isTouchContextMenu(menuEvent(), recentTouch, 2201)).toBe(false);
+    expect(isTouchContextMenu(pointerMenuEvent('mouse', 45, 55), recentTouch, 500)).toBe(true);
+  });
+
+  it('leaves mouse context menus alone without recent touch input', () => {
+    expect(isTouchContextMenu(pointerMenuEvent('mouse'), null, 500)).toBe(false);
+  });
+
+  it('does not classify a mouse context menu from a touch outside the time or distance window', () => {
+    const recentTouch = { x: 40, y: 60, at: 100 };
+    expect(isTouchContextMenu(pointerMenuEvent('mouse'), recentTouch, 2201)).toBe(false);
+    expect(isTouchContextMenu(pointerMenuEvent('mouse', 89, 60), recentTouch, 500)).toBe(false);
   });
 });
 
