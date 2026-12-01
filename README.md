@@ -1,73 +1,66 @@
- <div align="center">
+# Nthuse
+
+**Practical computing practice, beyond the computer laboratory.**
+
+<p align="center">
   <img src="public/nthuse-icon.svg" width="88" alt="Nthuse icon">
+</p>
 
-  <h1>Nthuse</h1>
+<p align="center">
+  <a href="https://nthuse.vercel.app/">Live Application</a> ·
+  <a href="https://github.com/mulaxprime/Nthuse">Source Code</a> ·
+  <a href="https://github.com/mulaxprime">Developer Profile</a>
+</p>
 
-  <p><strong>Practical computing practice, beyond the computer laboratory.</strong></p>
-
-  <p>
-    <a href="https://nthuse.vercel.app/">Live Application</a> ·
-    <a href="https://github.com/mulaxprime/Nthuse">Source Code</a>
-  </p>
-
-  <p>
-    <img src="https://img.shields.io/badge/status-beta-orange" alt="Beta">
-    <img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License">
-    <img src="https://img.shields.io/badge/platform-Web%20%7C%20Mobile-lightgrey" alt="Platform">
-  </p>
-</div>
+<p align="center">
+  ![Beta](https://img.shields.io/badge/status-beta-orange)
+  ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
+  ![Platform](https://img.shields.io/badge/platform-Web%20%7C%20Mobile-lightgrey)
+</p>
 
 ---
 
 ## What is Nthuse?
 
-Nthuse is a mobile-first, offline-capable educational and productivity platform designed for Botswana BGCSE Computer Studies students.
+Nthuse is a mobile-first, offline-capable educational and productivity platform developed in Botswana.
 
-It brings three practical computing workspaces together in one application:
+It is designed to help BGCSE Computer Studies students develop practical computing skills, particularly when access to personal computers or school computer laboratories is limited.
 
-- **Nthuse Word** — create, edit and format documents; import and export DOCX and ODT files; work with document review tools; and export documents as PDF.
-- **Nthuse Spreadsheet** — create multi-sheet workbooks, organise data, use formulas, format tables, create charts, and import or export XLSX and CSV files.
-- **Nthuse Database** — design relational databases, organise records, build queries, create forms and reports, and import or export SQLite database files.
+Nthuse brings three practical computing workspaces together in one application:
 
-Nthuse aims to make practical computing tools more accessible through phones and computers, giving students more opportunities to practise outside the school computer laboratory.
+- **Nthuse Word** — create, edit, format and review documents.
+- **Nthuse Spreadsheet** — organise data, use formulas, create charts and manage workbooks.
+- **Nthuse Database** — design relational databases, manage records, build queries, forms and reports.
+
+It also provides unified Backup & Restore, optional AI assistance in Word and a Progressive Web App experience for supported mobile and desktop browsers.
 
 **Live application:** https://nthuse.vercel.app/
 
 ## Why I built Nthuse
 
-Computer Studies is not a subject students should only learn by watching a teacher demonstrate a task. Students need time to use software themselves, practise, make mistakes, correct them and repeat activities until they understand them.
+Computer Studies should not be limited to watching a teacher demonstrate a task. Students need opportunities to practise, make mistakes, correct them and repeat activities until they understand them.
 
-However, students do not have equal access to computers.
+However, not every student has equal access to a computer.
 
-- Some students do not own a laptop or desktop computer.
-- Some depend entirely on school computers.
-- Some have to share the available computers.
-- Some experience long waiting times before they can access a school laptop.
-- Some can attend lessons but cannot repeat practical activities at home.
+Some students depend entirely on school laboratories. Others share available computers or wait for their turn to practise. Some understand a lesson but cannot repeat the practical activity at home.
 
-This creates a practice gap. A student may understand a lesson but have no computer available when they are ready to practise.
+This creates a practice gap.
 
-I built Nthuse to help fill this gap. Students can use another available device, including a phone, to continue practising while waiting for access to a school computer.
+I built Nthuse to help reduce that gap by making practical computing workspaces accessible through phones and computers.
+
+Nthuse does not claim that a phone replaces a full computer laboratory. Some practical activities are better performed on desktop computers. Instead, it gives students another way to continue learning and practising when a laptop is unavailable.
 
 **Students should not be left behind because they have less access to technology.**
 
-Nthuse does not claim that a phone replaces a full computer laboratory. Some practical tasks are better suited to desktop computers. Instead, it gives students another way to keep learning and stay productive when a laptop is unavailable.
-
 ## Who Nthuse is for
 
-**Students without personal computers**
+- **Students without personal computers:** Practise using a supported phone or another available device.
+- **Students with limited or shared computer access:** Continue learning between school computer sessions.
+- **BGCSE Computer Studies students:** Develop practical skills relevant to coursework and examination preparation.
+- **Teachers and educators:** Explore practical computing activities and support students' learning.
+- **Developers:** Explore the project, report issues and contribute improvements.
 
-Students who do not own laptops or desktop computers can access practical computing workspaces through a supported phone or another available device.
-
-**Students with limited or shared computer access**
-
-Students who depend on school laboratories, share computers or have restricted computer time can continue practising between available computer sessions.
-
-**BGCSE Computer Studies students**
-
-Students preparing for practical assessments and developing the computing skills needed for coursework and projects can use Nthuse as an additional practice environment.
-
-## What students can practise
+## The three workspaces
 
 ### 1. Nthuse Word
 
@@ -76,15 +69,16 @@ A document-editing workspace built on TipTap and ProseMirror.
 Students can practise:
 
 - Creating, editing and formatting documents.
-- Selecting individual words, paragraphs, multiple paragraphs and whole-document text on supported mobile browsers.
-- Applying formatting, including bold, to selected text.
-- Working with paragraph, character, table and list styles.
+- Selecting words, paragraphs and larger text sections.
+- Applying character and paragraph formatting.
+- Working with headings, styles, lists and tables.
 - Inserting page breaks and working with multi-page documents.
-- Importing and exporting ODT/ODF and DOCX documents.
+- Importing and exporting DOCX and ODT/ODF documents.
 - Exporting documents as PDF.
-- Using document review tools, including tracked changes and comments.
+- Using comments and tracked changes.
+- Working with document properties, headers and footers.
 
-The editor also includes optional AI assistance. When enabled and configured, AI edits can be applied as tracked changes so the user can review them.
+Word also includes an optional AI assistant. When configured and enabled, AI-generated document edits can be applied as tracked changes so users can review proposed changes.
 
 ### 2. Nthuse Spreadsheet
 
@@ -93,28 +87,25 @@ A spreadsheet workspace built with FortuneSheet and FortuneExcel.
 Students can practise:
 
 - Creating workbooks with multiple worksheets.
-- Entering, organising, formatting and calculating data.
-- Using spreadsheet formulas and cell references.
+- Entering, organising and formatting data.
+- Using formulas and cell references.
 - Working with SUM, AVERAGE, MIN, MAX, COUNTIF and other spreadsheet functions.
-- Copying formulas and working with relative and absolute references.
+- Copying formulas and using relative and absolute references.
 - Formatting numbers, percentages and Botswana pula currency.
 - Sorting and filtering data.
-- Creating and working with charts.
+- Creating charts.
 - Importing XLSX and CSV files.
 - Exporting workbooks as XLSX and CSV files.
-- Working with automatic local storage and manually saved copies.
 
-**Mobile spreadsheet improvements**
+**Mobile improvements include:**
 
-The spreadsheet workspace includes specific improvements for touch devices:
+- Touch support for the spreadsheet fill handle.
+- Dragging formulas using a finger.
+- Improved handling of interrupted touch gestures.
+- Compact automatic-saving indicators for smaller screens.
+- Improved selection-summary number formatting.
 
-- Touch support for the spreadsheet fill handle, allowing users to drag formulas down using a finger.
-- Context-menu handling that prevents the fill-handle gesture from opening the row and column insertion menu.
-- Cancellation handling for interrupted touch gestures.
-- Compact automatic-saving indicators on smaller screens: Saving, Saved and Save failed.
-- English number formatting in the selection summary, preventing the Chinese `万` abbreviation from appearing for large totals.
-
-The fill-handle implementation has focused automated tests, including simulated touch interactions. Further physical-device and browser testing remains important.
+The fill-handle implementation has automated browser coverage, including simulated touch interactions. Physical-device compatibility should continue to be tested.
 
 ### 3. Nthuse Database
 
@@ -122,218 +113,296 @@ A relational database workspace powered by SQLite WebAssembly and IndexedDB.
 
 Students can practise:
 
-- Designing tables and defining keys and relationships.
-- Adding, editing and managing records.
-- Building queries with a visual query builder.
-- Learning and running read-only SQL statements such as `SELECT`, `WITH` and `EXPLAIN`.
-- Designing forms and reports.
+- Creating and designing tables.
+- Defining fields, primary keys and foreign keys.
+- Managing database records.
+- Creating relationships between tables.
+- Building queries using a visual query builder.
+- Writing and running supported read-only SQL statements, including SELECT, WITH and EXPLAIN.
+- Designing forms.
+- Creating reports.
 - Exporting reports as PDF.
 - Importing and exporting SQLite database files.
 
-All three workspaces are brought together inside one Nthuse application rather than being presented as separate products.
+All three workspaces are integrated into one Nthuse application rather than being separate products.
 
 ## Supporting BGCSE Computer Studies
 
 Nthuse is designed to support practical computing skills relevant to Botswana BGCSE Computer Studies.
 
-| Workspace | Practical learning area |
+| Workspace | Practical learning areas |
 |---|---|
-| Nthuse Word | Word processing, document formatting and review |
-| Nthuse Spreadsheet | Data entry, worksheets, formulas, calculations, charts and data organisation |
-| Nthuse Database | Database design, tables, records, relationships and queries |
+| Nthuse Word | Word processing, formatting, document layout and review |
+| Nthuse Spreadsheet | Worksheets, formulas, calculations, charts and data organisation |
+| Nthuse Database | Tables, fields, records, keys, relationships and queries |
 
-These skills are relevant to Paper 1 practical preparation and the wider practical skills students develop through coursework and projects.
+These skills support practical preparation and the wider computing abilities students develop through coursework and projects.
 
-Nthuse is an independent learning tool. It is not an official Botswana Examinations Council product and does not replace teachers, the official syllabus or access to a full computer laboratory.
+Nthuse is an independent educational tool. It is not an official Botswana Examinations Council product, Ministry of Education platform or school-approved system. It does not replace teachers, official syllabuses or access to a full computer laboratory.
+
+## Unified Backup & Restore
+
+Nthuse includes a unified Backup & Restore feature for its three workspaces.
+
+Users can create one downloadable ZIP archive containing supported information from:
+
+- Word documents, document metadata, referenced images and embedded fonts.
+- Spreadsheet workbooks.
+- Database projects, including SQLite data and supported project metadata.
+- Saved per-document Word AI conversation history.
+
+Restoration is designed to add restored copies without intentionally replacing existing projects. Nthuse validates backup contents before restoring them and assigns new identifiers to restored projects.
+
+### Important backup limitations
+
+- Backup ZIP files are **not encrypted**.
+- AI API keys and endpoint configuration are excluded.
+- Browser file handles are excluded.
+- Word recovery snapshots and broken-load recovery copies are excluded.
+- A backup does not guarantee recovery from every form of device or storage failure.
+- Available browser storage may limit restoration.
+
+Keep backup files somewhere separate from the device containing the original work.
+
+Do not share backup archives publicly. They may contain private documents, student information and saved AI conversations.
 
 ## Optional AI assistant
 
-Nthuse Word includes an optional AI assistant for users who want help while working with documents.
+Nthuse Word includes optional AI assistance.
 
-- The user must configure an AI endpoint and model before using the assistant.
-- The assistant can be switched off.
-- It supports OpenAI-compatible and Anthropic-style request configurations.
-- AI requests go directly to the provider configured by the user; Nthuse does not operate an AI relay server.
-- When the assistant is used, relevant prompts and document content may be sent to that configured provider to provide context for the response.
-- AI-generated document edits are applied as tracked changes for review.
+Users must configure an AI endpoint and model before using the assistant.
 
-The AI assistant is optional. The core Word, Spreadsheet and Database workspaces do not require an AI provider or API key.
+Available provider presets include:
+
+- OpenAI
+- Anthropic
+- Mistral
+- OpenRouter
+- Google Gemini
+- Ollama
+- LM Studio
+- Custom endpoints
+
+AI requests go directly from the browser to the endpoint selected by the user. Nthuse does not operate an AI relay server.
+
+When an AI request is made, relevant prompts, conversation history and document context may be transmitted to the configured provider. This can include document text, selections, formatting information, comments and tracked changes.
+
+**Important security information:**
+
+- AI is optional; the three core workspaces do not require an AI provider.
+- AI API keys and endpoint settings are stored unencrypted in browser localStorage.
+- AI providers may process submitted information under their own terms and privacy practices.
+- Provider retention, training and deletion arrangements vary and are not verified for every preset or custom endpoint.
+- Do not submit passwords, confidential records or sensitive student information to an AI service.
+
+Review the Nthuse AI & Data Notice and the provider's own documentation before using AI with personal information.
 
 ## Mobile access and offline use
 
 Nthuse is built as a Progressive Web App (PWA). A PWA is a website that can be installed on a supported device and opened from its home screen like an application.
 
-Nthuse uses a service worker to cache the application shell and built resources needed for offline access. Its workspaces also use browser storage to keep local work on the device.
+Nthuse uses a service worker to cache the application shell and built resources needed for supported offline access.
 
-Open Nthuse while online first so the application can load and cache its required resources. Offline availability depends on the resources already cached and the browser's storage policies; not every network-dependent action is available offline.
+Open Nthuse while online first so the application can load and cache the required resources.
+
+Offline availability depends on what has already been cached and the browser's storage policies. AI requests and other network-dependent actions require connectivity.
 
 ### Android phone testing
 
-Nthuse has undergone focused Android phone testing, including tests of Word and Spreadsheet.
+Selected Android testing has included:
 
-**Nthuse Word testing included:**
+**Word**
+- Importing and editing DOCX documents.
+- Selecting text and applying formatting.
+- Working with page breaks and multi-page documents.
+- Exporting documents to the phone.
+- Checking automatic local saving.
+- Testing the mobile Settings navigation.
 
-- Opening Nthuse Word and importing a DOCX test document.
-- Selecting all text, individual paragraphs and text across paragraphs.
-- Applying bold formatting to selected text.
-- Testing text selection around page breaks.
-- Inserting page breaks and working with multi-page documents.
-- Exporting a Word document to the phone and checking the downloaded file.
-- Making edits and observing local autosave.
-
-**Nthuse Spreadsheet testing included:**
-
-- Opening the Spreadsheet workspace through the installed web application.
-- Entering data and testing SUM, MIN, MAX and COUNTIF formulas.
+**Spreadsheet**
+- Entering data and testing formulas.
 - Testing absolute cell references.
-- Importing a larger multi-sheet Excel workbook containing payroll, attendance, sales, inventory, formulas, summaries and charts.
-- Confirming that the unwanted `万` selection-summary display was resolved.
-- Improving the compact automatic-saving indicators for phone screens.
+- Importing multi-sheet Excel workbooks.
+- Testing touch-oriented spreadsheet interactions.
+- Checking compact saving indicators.
 
-The touch formula-fill feature has also passed automated browser tests using simulated touch events. Its behaviour still needs continued physical-device testing across Android browsers and devices.
+**Database**
+- Testing database operations and report exports.
+- Checking PDF report output.
 
-These checks do not establish compatibility with every phone, browser or screen size. Further testing is needed, especially with students using different devices.
+**Backup & Restore**
+- Creating unified ZIP backups.
+- Restoring workspace data on a phone.
+- Checking that existing workspace information remains available.
 
-## Saving, local storage and protecting work
+These tests represent selected devices and scenarios, not guaranteed compatibility with every phone or browser. More testing with different devices and students is needed.
 
-Nthuse automatically saves work in the current browser on the device. The three workspaces use different storage systems:
+## Saving, local storage and privacy
 
-| Workspace | Browser storage | File you can keep separately |
+Nthuse does not require a sign-in account for its ordinary workspaces. There is no central Nthuse cloud document account or automatic cross-device document synchronisation.
+
+Workspace information is saved locally in the browser profile.
+
+| Workspace | Main storage | Separate file formats |
 |---|---|---|
-| Word | `localStorage` for document data and settings, with IndexedDB for related stored assets and recovery data | `.docx` or `.odt` |
-| Spreadsheet | `localStorage` workbook records | `.xlsx` |
-| Database | SQLite database bytes stored in IndexedDB | `.sqlite` |
+| Word | localStorage and IndexedDB | DOCX, ODT and PDF |
+| Spreadsheet | localStorage | XLSX and CSV |
+| Database | IndexedDB using SQLite | SQLite and CSV |
 
-Under normal conditions, successfully saved work should remain available when the same browser profile or installed PWA is reopened. Exporting a file creates a separate copy that can be kept outside the browser.
+Word uses browser storage for document information and IndexedDB for related assets, fonts and recovery information. Spreadsheet stores workbook records in localStorage. Database stores SQLite project data in IndexedDB.
 
-### Important storage limits
+### Important privacy and storage limitations
 
-Local browser storage is not cloud backup or cross-device synchronisation.
+- Clearing Nthuse site data can remove local documents, workbooks, databases and preferences.
+- Changing browsers, browser profiles or devices does not automatically transfer saved work.
+- Browser storage can be limited or removed by browser and device policies.
+- Uninstalling or reinstalling a PWA may make locally stored work inaccessible.
+- Nthuse does not currently request persistent browser storage.
+- AI keys are stored unencrypted in browser localStorage.
+- Downloaded unified backups are unencrypted ZIP archives.
 
-- Clearing the browser's site data can remove locally stored work.
-- Changing browsers or phones does not automatically move work to the new browser or device.
-- Uninstalling a PWA or changing its browser profile may remove or make its stored data inaccessible. Do not rely on data surviving uninstall or reinstall.
-- Browser storage can be limited or cleared by browser/device policies. Nthuse does not currently request persistent browser storage.
-- Word's recovery snapshots are intended for recovery after certain loading failures; they are not a user-managed backup system.
-- Nthuse does not currently provide one combined backup file for all three workspaces.
+Ordinary workspace files are not uploaded to Nthuse hosting by the application. Optional AI requests send selected information directly to the configured external AI endpoint. Website hosting requests expose technical connection information to the hosting provider.
 
-### How to keep a separate copy
+Read the published policies before using Nthuse with personal or student information:
 
-For important work, export a file and keep it somewhere separate from Nthuse's browser storage, such as the phone's file storage or another trusted backup location.
+- [Terms & Conditions](https://nthuse.vercel.app/#/terms)
+- [Privacy Policy](https://nthuse.vercel.app/#/privacy)
+- [Acceptable Use Policy](https://nthuse.vercel.app/#/acceptable-use)
+- [AI & Data Notice](https://nthuse.vercel.app/#/ai-data)
 
-- **Word:** export as `.docx` or `.odt`. Reopen the file in Nthuse to import it again.
-- **Spreadsheet:** export as `.xlsx` for a workbook backup, then use the import option to restore it. CSV is for table data and does not preserve a complete multi-sheet workbook.
-- **Database:** export as `.sqlite` for a full database copy, then use **Import SQLite** to restore it. CSV export covers a selected table, not the entire database.
-
-The automatic-saving status describes Nthuse's local autosave design. It does not mean that data is guaranteed against device loss, cleared browser storage or storage failure. Students should keep separate exported copies of important work.
+**Children's data:** Nthuse currently has no age gate or process to obtain and verify parental or guardian authorisation for children under 16. This remains an unresolved legal and product issue. Applicable Botswana data-protection requirements must be addressed before promoting the service for use by children under 16.
 
 ## How Nthuse is built
 
-Nthuse is one web application with a shared interface and three workspaces.
+Nthuse is one application with a shared interface and three integrated workspaces.
 
 | Part | Technology | Purpose |
 |---|---|---|
-| Main application | Svelte 5, TypeScript and Vite | Runs the application and its workspaces |
-| Word | TipTap 3 and ProseMirror | Provides the document-editing foundation |
-| Word file handling | odf-kit and fflate | Supports ODF-related document processing |
-| Spreadsheet | FortuneSheet and FortuneExcel | Provides spreadsheet editing and file handling |
-| Database | sql.js (SQLite WebAssembly) and IndexedDB | Runs the local database engine and stores database files |
-| AI assistant | Configurable OpenAI-compatible and Anthropic-style providers | Provides optional document assistance |
-| Offline support | PWA and service worker | Caches application resources for supported offline use |
-| Web deployment | Vercel | Hosts the public application |
-| Desktop shell | Electron | Provides a desktop application shell in the repository |
-| Container deployment | Docker and Helm | Provides container and Kubernetes deployment configuration |
+| Main application | Svelte 5, TypeScript and Vite | Application and workspace integration |
+| Word | TipTap and ProseMirror | Document editing |
+| Word file handling | ODF-related tooling and fflate | Document processing and backup archives |
+| Spreadsheet | FortuneSheet and FortuneExcel | Spreadsheet editing and file handling |
+| Database | SQLite WebAssembly and IndexedDB | Local relational database operations and storage |
+| AI assistant | Configurable AI providers | Optional document assistance |
+| Offline support | PWA and service worker | Caching application resources |
+| Hosting | Vercel | Public web application |
 
-### Local data storage
+## Development
 
-- Word stores document data and settings in browser storage, with related assets and recovery data in IndexedDB.
-- Spreadsheet stores workbook records under the `nthuse-spreadsheet-workbooks-v1` local storage key.
-- Database stores SQLite database bytes in the `nthuse-database-local-v1` IndexedDB database.
-
-This means work is stored locally rather than automatically synchronised through a central Nthuse account. Clearing browser data may remove locally stored work, so export important files separately.
-
-## Testing and development
-
-To install dependencies and run the application locally:
+To run Nthuse locally:
 
 ```bash
 npm install
 npm run dev
 ```
 
-To run the available tests and create a production build:
+To check and build the project:
 
 ```bash
-npm test
+npm run check
 npm run test:workspaces
 npm run build
 ```
 
 The production build is generated in the `dist/` directory.
 
-The workspace regression suite includes checks for:
+The workspace regression suite covers areas including:
 
-- Word, Spreadsheet and Database workspace navigation.
-- Spreadsheet formulas, automatic storage and manual save confirmation.
-- Spreadsheet XLSX and CSV importing and exporting.
-- Simulated mobile formula fill and context-menu handling.
-- Mobile saving indicators and number-summary formatting.
+- Navigation between the three workspaces.
+- Word document editing and storage.
+- Spreadsheet formulas, storage and file imports/exports.
+- Mobile spreadsheet interactions.
 - Database tables, records, queries, forms and reports.
-- Local persistence and supported offline workspace access.
+- Backup and restore across all three workspaces.
+- Legal-page routes, navigation and responsive layouts.
 
-Passing automated tests does not replace testing on real phones, different browsers and devices.
+Automated tests do not replace testing on physical devices and different browsers.
 
-## Current status
+## Developer contributions
 
-Nthuse is actively being developed and is currently in beta.
+Nthuse welcomes constructive feedback, issue reports and potential developer contributions.
 
-The public application is available at:
+Repository: https://github.com/mulaxprime/Nthuse
 
-**https://nthuse.vercel.app/**
+Developers should read the repository's README, contribution instructions, licence notices and applicable third-party licences before contributing.
 
-The latest production release includes the mobile Spreadsheet fill-handle implementation, improved mobile saving indicators and the English selection-summary formatting fix.
+When submitting a change:
 
-The unified application includes three integrated workspaces, optional AI assistance in Word, local browser storage and PWA support.
+1. Check existing issues before proposing substantial work.
+2. Describe the problem and intended change clearly.
+3. Use a branch or fork for development.
+4. Include relevant tests.
+5. Explain how the change was verified.
+6. Submit a pull request for review.
 
-Further work remains, particularly:
+Pull requests are reviewed by the project maintainer. Submission does not guarantee acceptance or merging.
 
-- Testing on additional Android devices and browsers.
-- Verifying touch formula filling on physical devices.
-- Testing offline use after a fresh installation.
-- Improving backup and restore across all three workspaces.
-- Testing performance on low-memory phones and slow connections.
-- Testing with students other than the developer.
-- Continuing privacy, AI configuration and security checks.
+Do not submit API keys, passwords, real student records or private documents in code, issues or test fixtures.
 
-The goal is to keep improving Nthuse as a practical learning companion for students.
+For security concerns, contact the developer privately rather than publishing exploitable details in a public issue.
 
----
+## Current development status
 
-## Special Thanks and Open-Source Acknowledgement
+Nthuse is actively developed and currently in beta.
+
+The current application includes:
+
+- Three integrated computing workspaces.
+- Mobile-oriented Word and Spreadsheet improvements.
+- Local browser storage and offline-capable application resources.
+- Unified Backup & Restore.
+- Optional AI assistance in Word.
+- Mobile-responsive Settings navigation.
+- Published Terms, Privacy, Acceptable Use and AI & Data notices.
+
+Further work includes continued testing across Android devices and browsers, performance checks on low-memory phones, offline testing after fresh installation, privacy and security improvements, and testing with students other than the developer.
+
+## Open-source acknowledgement and licensing
 
 Nthuse Word uses **EdenText**, an open-source browser-based word processor created by **Steffen Becker**, as its starting foundation.
 
-I took this existing open-source project, modified and expanded it to fit the needs of Nthuse, then integrated the Word workspace into a larger application alongside Nthuse Spreadsheet and Nthuse Database.
+Nthuse modifies and extends that foundation and integrates the Word workspace into a larger application alongside Nthuse Spreadsheet and Nthuse Database.
 
-**Special thanks to Steffen Becker and the EdenText open-source contributors for creating and sharing their work. Their contribution provided the foundation that helped make Nthuse Word possible.**
+Special thanks to Steffen Becker and the EdenText contributors for making their work available.
 
 Original project: https://github.com/stffnb/edentext
 
-I have retained the applicable original credits and licence notices and will continue to follow the licence terms.
+The EdenText-derived code is identified in this repository as **AGPL-3.0-only**, subject to the applicable additional notices and terms.
 
-The EdenText-derived work is licensed under **AGPL-3.0-only**, with applicable additional terms. Third-party components and assets retain their respective licences.
+Third-party components and assets retain their respective licences. Public availability of this repository does not automatically grant unrestricted rights to reuse every component.
 
-See `LICENSE`, `NOTICE.md` and `THIRD-PARTY-NOTICES.md` for the relevant information.
+Please review:
+
+- `LICENSE`
+- `LICENSE.commercial.md`
+- `NOTICE.md`
+- `CLA.md`
+- `CONTRIBUTING.md`
+- `THIRD-PARTY-NOTICES.md`
+- `public/licenses.txt`
+
+Do not remove applicable upstream copyright notices or third-party licence acknowledgements.
 
 ---
 
-<div align="center">
+## Contact
+
+**Developed and maintained by Mulax Prime (Amantle Mpaekae)**  
+Botswana
+
+For technical issues, bug reports, collaboration, sponsorship or general enquiries:
+
+**Email:** amantlempaekae@gmail.com
+
+**GitHub:** https://github.com/mulaxprime
+
+**Nthuse repository:** https://github.com/mulaxprime/Nthuse
+
+<p align="center">
   <strong>Built in Botswana by Mulax Prime.</strong>
+</p>
 
-  <p>
-    <a href="https://github.com/mulaxprime">GitHub</a> ·
-    <a href="https://nthuse.vercel.app/">Try Nthuse</a>
-  </p>
-
-  <p><em>Technology should create opportunities, not barriers.</em></p>
-</div>
+<p align="center">
+  <a href="https://nthuse.vercel.app/">Try Nthuse</a> ·
+  <a href="https://github.com/mulaxprime/Nthuse">Explore the source code</a>
+</p>
