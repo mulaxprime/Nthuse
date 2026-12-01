@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { listDocuments, openDocument, type BrowserDocument } from '../storage/docScope';
   import { t } from '../i18n/i18n.svelte';
 
@@ -8,7 +9,15 @@
 
   const RECENT = 3;
   let docs = $state<BrowserDocument[]>([]);
-  void listDocuments().then((all) => (docs = all.filter((d) => !d.mine && !d.held)));
+  async function refreshDocuments() {
+    const all = await listDocuments();
+    docs = all.filter((document) => !document.mine && !document.held);
+  }
+  onMount(() => {
+    void refreshDocuments();
+    window.addEventListener('nthuse-backup-restored', refreshDocuments);
+    return () => window.removeEventListener('nthuse-backup-restored', refreshDocuments);
+  });
   let dismissed = $state(false);
 </script>
 

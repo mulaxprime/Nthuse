@@ -81,9 +81,40 @@ async function catalogRequest<T>(mode: IDBTransactionMode, run: (store: IDBObjec
 export type DatabaseCatalogItem = { id: string; name: string; updatedAt: number };
 
 export async function listDatabases(): Promise<DatabaseCatalogItem[]> {
-  const stored = await catalogRequest<StoredDatabase[]>('readonly', (store) => store.getAll());
-  return stored.map(({ id, name, updatedAt }) => ({ id, name, updatedAt }))
-    .sort((left, right) => right.updatedAt - left.updatedAt);
+  const database = await openCatalog();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(CATALOG_STORE, 'readonly');
+    const request = transaction.objectStore(CATALOG_STORE).openCursor();
+    const items: DatabaseCatalogItem[] = [];
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      const stored = cursor.value as StoredDatabase;
+      items.push({ id: stored.id, name: stored.name, updatedAt: stored.updatedAt });
+      cursor.continue();
+    };
+    request.onerror = () => {
+      database.close();
+      reject(request.error ?? new Error('Could not list Nthuse databases.'));
+    };
+    transaction.oncomplete = () => {
+      database.close();
+      resolve(items.sort((left, right) => right.updatedAt - left.updatedAt));
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not list Nthuse databases.'));
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error ?? new Error('Could not list Nthuse databases.'));
+    };
+  });
+}
+
+export async function getStoredDatabaseIds(): Promise<string[]> {
+  const keys = await catalogRequest<IDBValidKey[]>('readonly', (store) => store.getAllKeys());
+  return keys.map(String);
 }
 
 export async function getStoredDatabase(id: string): Promise<StoredDatabase | undefined> {
@@ -145,6 +176,42 @@ export async function saveStoredDatabase(
     updatedAt: project.updatedAt,
     bytes,
   } satisfies StoredDatabase));
+}
+
+export async function addStoredDatabase(
+  id: string,
+  name: string,
+  updatedAt: number,
+  bytes: Uint8Array,
+): Promise<void> {
+  await catalogRequest('readwrite', (store) => store.add({ id, name, updatedAt, bytes } satisfies StoredDatabase));
+}
+
+export async function reidentifyDatabaseBytes(
+  bytes: Uint8Array,
+  id: string,
+  name: string,
+  updatedAt: number,
+): Promise<Uint8Array> {
+  const database = await NthuseSqliteDatabase.create(bytes);
+  try {
+    const rows = database.query(`SELECT payload FROM ${quoteIdentifier(WORKSPACE_TABLE)} WHERE key = 'main'`);
+    if (rows[0]?.payload) {
+      const payload = JSON.parse(String(rows[0].payload)) as Record<string, unknown>;
+      payload.id = id;
+      payload.name = name;
+      payload.updatedAt = updatedAt;
+      database.run(`UPDATE ${quoteIdentifier(WORKSPACE_TABLE)} SET name = ?, payload = ? WHERE key = 'main'`, [
+        name, JSON.stringify(payload),
+      ]);
+    } else {
+      const project = projectFromDatabase(database, name, id);
+      attachProjectMetadata(database, { ...project, id, name, updatedAt });
+    }
+    return database.exportBytes();
+  } finally {
+    database.close();
+  }
 }
 
 function quoteIdentifier(value: string): string {

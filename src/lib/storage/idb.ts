@@ -15,8 +15,30 @@ export function idbRequest<T>(
   db: IDBDatabase, store: string, mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest,
 ): Promise<T> {
   return new Promise((resolve, reject) => {
-    const req = run(db.transaction(store, mode).objectStore(store));
-    req.onsuccess = () => resolve(req.result as T);
-    req.onerror = () => reject(req.error);
+    const transaction = db.transaction(store, mode);
+    const req = run(transaction.objectStore(store));
+    let result: T;
+    let settled = false;
+    req.onsuccess = () => { result = req.result as T; };
+    req.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(req.error ?? new Error('IndexedDB request failed.'));
+    };
+    transaction.oncomplete = () => {
+      if (settled) return;
+      settled = true;
+      resolve(result!);
+    };
+    transaction.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(transaction.error ?? new Error('IndexedDB transaction failed.'));
+    };
+    transaction.onabort = () => {
+      if (settled) return;
+      settled = true;
+      reject(transaction.error ?? new Error('IndexedDB transaction was aborted.'));
+    };
   });
 }

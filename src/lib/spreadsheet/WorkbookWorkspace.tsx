@@ -11,6 +11,7 @@ import {
 } from '@corbe30/fortune-excel';
 import type { IFileType } from '@corbe30/fortune-excel/dist/common/ICommon';
 import { installFillHandleTouchSupport } from './touchFillHandle';
+import { registerBackupFlusher } from '../backup/registry';
 import '@fortune-sheet/react/dist/index.css';
 import './workbookWorkspace.css';
 
@@ -162,6 +163,54 @@ function WorkbookWorkspace() {
       setError('This workbook could not be saved. The browser may be out of storage space.');
     }
   }
+
+  function flushForBackup() {
+    const state = latest.current;
+    const record: WorkbookFile = {
+      id: state.activeId,
+      name: state.name.trim() || 'Untitled spreadsheet',
+      sheets: state.sheets,
+      updatedAt: Date.now(),
+    };
+    const next = [...documentsRef.current.filter((item) => item.id !== state.activeId), record]
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next.map((item) => ({
+        ...item,
+        sheets: workbookInputSheets(item.sheets),
+      }))));
+      documentsRef.current = next;
+      setDocuments(next);
+      setAutomaticStorageState('current');
+      setError('');
+    } catch {
+      setAutomaticStorageState('failed');
+      setError('This workbook could not be saved before backup. The browser may be out of storage space.');
+      throw new Error('Spreadsheet changes could not be saved before backup. Free browser storage space and try again.');
+    }
+  }
+
+  useEffect(() => {
+    const unregisterFlusher = registerBackupFlusher('spreadsheet', flushForBackup);
+    const onRestored = () => {
+      const state = latest.current;
+      const stored = readWorkbooks().filter((item) => item.id !== state.activeId);
+      const active: WorkbookFile = {
+        id: state.activeId,
+        name: state.name.trim() || 'Untitled spreadsheet',
+        sheets: state.sheets,
+        updatedAt: Date.now(),
+      };
+      const next = [...stored, active].sort((a, b) => b.updatedAt - a.updatedAt);
+      documentsRef.current = next;
+      setDocuments(next);
+    };
+    window.addEventListener('nthuse-backup-restored', onRestored);
+    return () => {
+      window.removeEventListener('nthuse-backup-restored', onRestored);
+      unregisterFlusher();
+    };
+  }, []);
 
   useEffect(() => {
     setAutomaticStorageState('saving');

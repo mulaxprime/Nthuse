@@ -44,6 +44,7 @@
     type DatabaseCatalogItem,
   } from '../database/sqlite';
   import { buildQueryPlan, isReadOnlySql, type QueryRows } from '../database/queries';
+  import { registerBackupFlusher } from '../backup/registry';
 
   type View = 'tables' | 'relationships' | 'queries' | 'forms' | 'reports';
   type RibbonTab = 'file' | 'home' | 'create' | 'external-data' | 'database-tools';
@@ -53,8 +54,19 @@
   type FormFieldDraft = SavedForm['fields'][number] & { optionsText: string };
 
   const emptyProject: DatabaseProject = { id: '', name: 'Database', updatedAt: 0, tables: [], relationships: [], savedQueries: [], forms: [], reports: [] };
+  const LAST_OPENED_DATABASE_KEY = 'nthuse-database-last-open-v1';
   const uid = (prefix: string) => `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
   const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+  const blankDatabaseProject = (name: string): DatabaseProject => ({
+    id: uid('database'),
+    name,
+    updatedAt: Date.now(),
+    tables: [],
+    relationships: [],
+    savedQueries: [],
+    forms: [],
+    reports: [],
+  });
 
   let projects = $state<DatabaseProject[]>([emptyProject]);
   let databaseList = $state<DatabaseCatalogItem[]>([]);
@@ -134,6 +146,7 @@
 
   let database = $state.raw<NthuseSqliteDatabase | null>(null);
   let writeQueue: Promise<void> = Promise.resolve();
+  let lastWriteError: unknown;
   let pendingSnapshot: DatabaseProject | null = null;
   let autosaveTimer: number | undefined;
   let saveRevision = 0;
@@ -221,6 +234,11 @@
     studioTabs = [];
     activeStudioTabKey = '';
     if (nextProject.tables[0]) registerStudioTab('tables', nextProject.tables[0].id);
+    try {
+      localStorage.setItem(LAST_OPENED_DATABASE_KEY, id);
+    } catch {
+      storageError = 'Could not remember the last-opened database. Your saved databases were not changed.';
+    }
   }
 
   function studioTabKey(nextView: View, objectId?: string): string {
@@ -338,6 +356,11 @@
       await queueWrite(snapshot);
     }
     await writeQueue;
+    if (lastWriteError !== undefined) {
+      throw lastWriteError instanceof Error
+        ? lastWriteError
+        : new Error('Pending database changes could not be saved before backup.');
+    }
   }
 
   function queueWrite(snapshot: DatabaseProject): Promise<void> {
@@ -348,7 +371,10 @@
       await saveStoredDatabase(target, snapshot);
       databaseList = await listDatabases();
     });
-    writeQueue = task.catch(() => {});
+    writeQueue = task.then(
+      () => { lastWriteError = undefined; },
+      (error: unknown) => { lastWriteError = error; },
+    );
     return task;
   }
 
@@ -444,10 +470,9 @@
   async function createDatabase(name: string, sample = false) {
     try {
       await closeCurrentDatabase();
-      const starter = sample ? createSampleProject() : createSampleProject();
       const nextProject: DatabaseProject = sample
-        ? { ...starter, id: uid('database'), name: name.trim() || 'BGCSE Practice Library', updatedAt: Date.now() }
-        : { ...starter, id: uid('database'), name: name.trim() || `Database ${databaseList.length + 1}`, updatedAt: Date.now(), tables: [], relationships: [], savedQueries: [], forms: [], reports: [] };
+        ? { ...createSampleProject(), id: uid('database'), name: name.trim() || 'BGCSE Practice Library', updatedAt: Date.now() }
+        : blankDatabaseProject(name.trim() || `Database ${databaseList.length + 1}`);
       const activeDatabase = await NthuseSqliteDatabase.create();
       persistProjectInSqlite(activeDatabase, nextProject);
       await saveStoredDatabase(activeDatabase, nextProject);
@@ -473,21 +498,23 @@
             activeDatabase.close();
           }
           databaseList = await listDatabases();
-        } else {
-          const sample = createSampleProject();
-          const activeDatabase = await NthuseSqliteDatabase.create();
-          persistProjectInSqlite(activeDatabase, sample);
-          await saveStoredDatabase(activeDatabase, sample);
-          activeDatabase.close();
-          databaseList = await listDatabases();
         }
       }
-      const first = databaseList[0];
-      if (first) {
-        const stored = await getStoredDatabase(first.id);
+      let initialDatabase = databaseList.find((item) => item.id === localStorage.getItem(LAST_OPENED_DATABASE_KEY));
+      if (!initialDatabase) {
+        const blank = blankDatabaseProject(databaseList.length ? `Database ${databaseList.length + 1}` : 'Database');
+        const activeDatabase = await NthuseSqliteDatabase.create();
+        persistProjectInSqlite(activeDatabase, blank);
+        await saveStoredDatabase(activeDatabase, blank);
+        activeDatabase.close();
+        databaseList = await listDatabases();
+        initialDatabase = databaseList.find((item) => item.id === blank.id);
+      }
+      if (initialDatabase) {
+        const stored = await getStoredDatabase(initialDatabase.id);
         if (!stored) throw new Error('The saved database could not be found.');
-        const opened = await openProjectDatabase(first.id, first.name, stored.bytes);
-        setOpenProject(first.id, opened.database, opened.project);
+        const opened = await openProjectDatabase(initialDatabase.id, initialDatabase.name, stored.bytes);
+        setOpenProject(initialDatabase.id, opened.database, opened.project);
       }
     } catch (error) {
       storageError = error instanceof Error ? error.message : 'Nthuse Database could not open local storage.';
@@ -1148,6 +1175,17 @@
 
   onMount(() => {
     void initializeWorkspace();
+    const unregisterFlusher = registerBackupFlusher('database', flushAutosave);
+    const onRestored = () => {
+      void listDatabases().then((items) => { databaseList = items; }).catch((error: unknown) => {
+        storageError = error instanceof Error ? error.message : 'Restored databases could not be listed.';
+      });
+    };
+    window.addEventListener('nthuse-backup-restored', onRestored);
+    return () => {
+      window.removeEventListener('nthuse-backup-restored', onRestored);
+      unregisterFlusher();
+    };
   });
 
   onDestroy(() => {
@@ -1218,7 +1256,7 @@
       <section class="database-closed tool-panel">
         <p class="dialog-eyebrow">Nthuse Database</p>
         <h1>Open a database or start a new one</h1>
-        <p>Your SQLite databases are stored in this browser on this device. The learning example has real Students, Courses and Enrolments tables with enforced foreign keys.</p>
+        <p>Your SQLite databases are stored in this browser on this device. The optional learning example is available from File.</p>
         <div class="closed-actions">
           <button type="button" class="primary-button" onclick={() => void createDatabase('')}>Create a blank database</button>
           <button type="button" onclick={() => void createDatabase('BGCSE Practice Library', true)}>Create the BGCSE learning example</button>

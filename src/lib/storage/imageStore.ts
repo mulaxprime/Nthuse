@@ -142,3 +142,36 @@ export async function restoreImages(json: object): Promise<number> {
   }
   return missing;
 }
+
+export async function readImage(key: string): Promise<string | undefined> {
+  if (typeof indexedDB === 'undefined') return undefined;
+  const db = await openDb(DB_NAME, STORE);
+  try {
+    return await idbRequest<string | undefined>(db, STORE, 'readonly', (store) => store.get(key));
+  } finally {
+    db.close();
+  }
+}
+
+export async function addImage(key: string, src: string): Promise<void> {
+  if (typeof indexedDB === 'undefined') throw new Error('IndexedDB is unavailable; Word images cannot be restored.');
+  const db = await openDb(DB_NAME, STORE);
+  try {
+    await idbRequest(db, STORE, 'readwrite', (store) => store.add(src, key));
+    confirmed.add(key);
+    inUse = true;
+  } finally {
+    db.close();
+  }
+}
+
+export async function deleteImage(key: string): Promise<void> {
+  if (typeof indexedDB === 'undefined') return;
+  const db = await openDb(DB_NAME, STORE);
+  try {
+    await idbRequest(db, STORE, 'readwrite', (store) => store.delete(key));
+    confirmed.delete(key);
+  } finally {
+    db.close();
+  }
+}

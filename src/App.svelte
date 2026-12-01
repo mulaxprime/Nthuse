@@ -81,7 +81,10 @@
   import DocPropertiesDialog from './lib/components/DocPropertiesDialog.svelte';
   import BrowserDocumentsDialog from './lib/components/BrowserDocumentsDialog.svelte';
   import ResumeCard from './lib/components/ResumeCard.svelte';
-  import { volatile } from './lib/storage/docScope';
+  import { docId, docStore, volatile } from './lib/storage/docScope';
+  import { flushDocumentForBackup } from './lib/storage/autosave';
+  import { registerBackupFlusher, registerWordBackupSnapshot } from './lib/backup/registry';
+  import { WORD_DOCUMENT_KEYS } from './lib/backup/wordData';
   import PasswordDialog from './lib/components/PasswordDialog.svelte';
   import PromptDialog from './lib/components/PromptDialog.svelte';
   import { askComposer } from './lib/components/CommentComposer.svelte';
@@ -1700,6 +1703,28 @@
     window.addEventListener('mousedown', handler);
     return { destroy() { window.removeEventListener('mousedown', handler); } };
   }
+
+  onMount(() => {
+    const unregisterFlusher = registerBackupFlusher('word', flushDocumentForBackup);
+    const unregisterSnapshot = registerWordBackupSnapshot(async () => {
+      const values: Record<string, string> = {};
+      for (const name of WORD_DOCUMENT_KEYS) {
+        const key = docId ? `${name}@${docId}` : name;
+        const value = docStore.getItem(key);
+        if (value !== null) values[name] = value;
+      }
+      return {
+        id: docId,
+        name: values['edentext-doc-name']?.trim() || 'Untitled document',
+        values,
+        fonts: await loadEmbeddedFonts(),
+      };
+    });
+    return () => {
+      unregisterSnapshot();
+      unregisterFlusher();
+    };
+  });
 
   onMount(() => {
     // Saving must not depend on the server: a redeploy deletes this build's lazy chunks, so

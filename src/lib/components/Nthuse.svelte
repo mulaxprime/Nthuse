@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { embedded } from '../embed/mode';
+  import BackupRestoreDialog from './BackupRestoreDialog.svelte';
 
   type Workspace = 'word' | 'spreadsheet' | 'database';
 
@@ -8,6 +9,10 @@
   let workspaceComponent = $state<any>(null);
   let loading = $state(false);
   let loadError = $state('');
+  let backupDialogOpen = $state(false);
+  let recoveryState = $state<'checking' | 'ready' | 'failed'>('checking');
+  let recoveryError = $state('');
+  let recoveryNotice = $state('');
   let loadToken = 0;
 
   function workspaceFromHash(): Workspace | 'home' {
@@ -17,6 +22,7 @@
   }
 
   async function syncRoute() {
+    if (recoveryState !== 'ready') return;
     const token = ++loadToken;
     const next = workspaceFromHash();
     route = next;
@@ -47,15 +53,43 @@
     window.location.hash = '/';
   }
 
+  async function recoverBeforeWorkspace() {
+    recoveryState = 'checking';
+    recoveryError = '';
+    recoveryNotice = '';
+    try {
+      const { recoverInterruptedRestore } = await import('../backup/archive');
+      recoveryNotice = await recoverInterruptedRestore() ?? '';
+      recoveryState = 'ready';
+      await syncRoute();
+    } catch (error) {
+      recoveryState = 'failed';
+      recoveryError = error instanceof Error ? error.message : 'Interrupted restore recovery failed.';
+    }
+  }
+
   onMount(() => {
-    void syncRoute();
     window.addEventListener('hashchange', syncRoute);
+    void recoverBeforeWorkspace();
     return () => window.removeEventListener('hashchange', syncRoute);
   });
 </script>
 
 <div class="nthuse-shell">
-  {#if route === 'home'}
+  {#if recoveryState !== 'ready'}
+    <main class="recovery-screen" aria-live="polite">
+      <div class="recovery-card">
+        <div class="brand-mark" aria-hidden="true">N</div>
+        <h1>{recoveryState === 'checking' ? 'Checking saved work' : 'Could not recover saved work'}</h1>
+        {#if recoveryState === 'checking'}
+          <p role="status">Checking for an interrupted restore before opening a workspace…</p>
+        {:else}
+          <p class="recovery-error" role="alert">{recoveryError}</p>
+          <button type="button" class="primary-button" onclick={() => void recoverBeforeWorkspace()}>Retry recovery</button>
+        {/if}
+      </div>
+    </main>
+  {:else if route === 'home'}
     <main class="home-screen">
       <div class="home-content">
         <div class="brand-mark" aria-hidden="true">N</div>
@@ -90,6 +124,7 @@
           </button>
         </div>
         <p class="offline-note">Your work is saved on this device.</p>
+        <button class="backup-button" type="button" onclick={() => { backupDialogOpen = true; }}>Backup &amp; Restore</button>
       </div>
     </main>
   {:else}
@@ -99,6 +134,7 @@
         <span>Nthuse</span>
       </a>
       <span class="workspace-name">{route === 'word' ? 'Nthuse Word' : route === 'spreadsheet' ? 'Nthuse Spreadsheet' : 'Nthuse Database'}</span>
+      <button class="backup-button" type="button" onclick={() => { backupDialogOpen = true; }}>Backup &amp; Restore</button>
       <button class="switch-button" onclick={goHome}>Workspaces</button>
     </header>
     <div class="workspace-stage">
@@ -114,6 +150,12 @@
         <ActiveWorkspace />
       {/if}
     </div>
+  {/if}
+  {#if recoveryNotice && recoveryState === 'ready' && (route === 'home' || (!loading && workspaceComponent))}
+    <aside class="recovery-notice" role="status" aria-live="polite">{recoveryNotice}</aside>
+  {/if}
+  {#if backupDialogOpen}
+    <BackupRestoreDialog close={() => { backupDialogOpen = false; }} />
   {/if}
 </div>
 
@@ -137,6 +179,34 @@
     padding: clamp(24px, 6vw, 72px) 20px;
     background: radial-gradient(ellipse at 50% 0%, #e1edf3 0, #f3f6f8 58%);
   }
+
+  .recovery-screen {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 0;
+    padding: 24px;
+  }
+
+  .recovery-card {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    width: min(100%, 520px);
+    padding: 28px;
+    border: 1px solid #d7e0e5;
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 8px 28px #1e3a4a12;
+  }
+
+  .recovery-card .brand-mark { margin-bottom: 0; }
+  .recovery-card h1 { font-size: clamp(1.5rem, 6vw, 2rem); }
+  .recovery-card p { margin: 0; color: #536673; line-height: 1.5; }
+  .recovery-card .recovery-error { color: #8b2f2f; }
+  .recovery-card .primary-button { min-height: 42px; padding: 8px 18px; border: 0; border-radius: 9px; background: #315d73; color: #fff; cursor: pointer; font: inherit; font-weight: 650; }
+  .recovery-notice { position: fixed; z-index: 9999; inset: 12px 12px auto; width: fit-content; max-width: min(680px, calc(100vw - 24px)); margin-inline: auto; padding: 12px 16px; border: 1px solid #a7d2af; border-radius: 10px; background: #edf8ef; color: #245c34; box-shadow: 0 8px 24px #172d3a24; line-height: 1.45; }
 
   .home-content {
     width: min(100%, 680px);
@@ -249,6 +319,7 @@
   .brand-mark.small { width: 28px; height: 28px; margin: 0; border-radius: 9px; font-size: 16px; }
   .workspace-name { flex: 1; color: #667985; }
   .switch-button,
+  .backup-button,
   .error-message button {
     min-height: 34px;
     padding: 6px 12px;
@@ -262,14 +333,18 @@
   }
 
   .switch-button:hover,
+  .backup-button:hover,
   .error-message button:hover { background: #f0f5f7; }
 
+  .backup-button { display: block; margin-left: auto; }
+  .offline-note + .backup-button { margin: 14px auto 0; min-height: 40px; }
   .workspace-stage { flex: 1; min-height: 0; overflow: hidden; }
   .workspace-message { display: grid; height: 100%; place-content: center; gap: 14px; color: #536673; text-align: center; }
   .error-message { color: #8b2f2f; }
 
   @media (max-width: 480px) {
-    .workspace-bar { gap: 12px; padding-inline: 10px; }
+    .workspace-bar { gap: 8px; padding-inline: 10px; font-size: 0.8rem; }
+    .workspace-bar .backup-button { margin-left: 0; padding-inline: 8px; }
     .workspace-card { grid-template-columns: 46px minmax(0, 1fr) 18px; gap: 11px; padding: 14px; }
     .card-icon { width: 44px; height: 44px; }
     .card-copy span { font-size: 0.82rem; }

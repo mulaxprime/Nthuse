@@ -53,7 +53,7 @@ export function saveDocument(json: () => object): void {
   if (volatile) return;
   pending = json;
   if (timeout) clearTimeout(timeout);
-  timeout = setTimeout(() => { chain = chain.then(write); }, DEBOUNCE_MS);
+  timeout = setTimeout(() => { chain = chain.catch(() => {}).then(write); }, DEBOUNCE_MS);
 }
 
 async function write(): Promise<void> {
@@ -84,6 +84,25 @@ export function flushDocument(): void {
   // A picture the store has not confirmed may never land before the tab dies (one just
   // imported), so it stays inline — unless that overflows the quota.
   if (!store(stashImages(json, isStored).json, false)) store(slim);
+}
+
+export async function flushDocumentForBackup(): Promise<void> {
+  if (timeout) clearTimeout(timeout);
+  timeout = null;
+  while (pending) {
+    chain = chain.catch(() => {}).then(async () => {
+      const take = pending;
+      if (!take) return;
+      const json = take();
+      const { json: slim, blobs } = stashImages(json);
+      const stashed = await putImages(blobs);
+      if (!store(stashed ? slim : json, false)) {
+        throw new Error('The current Word document could not be saved before backup. Free browser storage space and try again.');
+      }
+      if (pending === take) pending = null;
+    });
+    await chain;
+  }
 }
 
 function store(json: object, warn = true): boolean {

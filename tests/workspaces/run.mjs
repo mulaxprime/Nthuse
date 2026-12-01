@@ -1,5 +1,7 @@
 // End-to-end check for the single-site workspaces, persistence, imports, mobile controls and offline routes.
 import * as playwright from 'playwright-core';
+import initSqlJs from 'sql.js';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -33,8 +35,8 @@ async function waitFor(test, arg, timeout = 10_000) {
   await page.waitForFunction(test, arg, { timeout });
 }
 
-async function readDatabaseCatalog() {
-  return page.evaluate(() => new Promise((resolve, reject) => {
+async function readDatabaseCatalog(targetPage = page) {
+  return targetPage.evaluate(() => new Promise((resolve, reject) => {
     const request = indexedDB.open('nthuse-database-local-v1');
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
@@ -48,6 +50,140 @@ async function readDatabaseCatalog() {
       read.onerror = () => { database.close(); reject(read.error); };
     };
   }));
+}
+
+async function readDatabaseFile(targetPage, id) {
+  return targetPage.evaluate((databaseId) => new Promise((resolve, reject) => {
+    const request = indexedDB.open('nthuse-database-local-v1');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      const read = database.transaction('databases', 'readonly').objectStore('databases').get(databaseId);
+      read.onsuccess = () => {
+        const stored = read.result;
+        if (!stored) { database.close(); resolve(null); return; }
+        resolve({
+          id: stored.id, name: stored.name, updatedAt: stored.updatedAt,
+          bytes: Array.from(stored.bytes),
+        });
+        database.close();
+      };
+      read.onerror = () => { database.close(); reject(read.error); };
+    };
+  }), id);
+}
+
+async function seedWordBackupAssets(targetPage) {
+  await targetPage.evaluate(async () => {
+    const documentId = 'backup-fixture-01';
+    const imageKey = 'backupfixtureimage01';
+    const imageData = 'data:image/png;base64,iVBORw0KGgo=';
+    const word = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Restorable Word fixture' }] },
+        { type: 'paragraph', content: [{ type: 'image', attrs: { src: `idb:${imageKey}` } }] },
+      ],
+    };
+    localStorage.setItem(`edentext-doc@${documentId}`, JSON.stringify(word));
+    localStorage.setItem(`edentext-doc-name@${documentId}`, 'Backup Word Fixture');
+    localStorage.setItem(`edentext-doc-properties@${documentId}`, JSON.stringify({ author: 'Backup test' }));
+    localStorage.setItem(`edentext-live@${documentId}`, String(-Date.now()));
+    localStorage.setItem('edentext-ai', JSON.stringify({
+      enabled: true, provider: 'openai', endpoint: 'https://example.invalid/v1',
+      apiKey: 'nthuse-backup-secret-fixture-key', model: 'test-model',
+    }));
+
+    const put = (databaseName, storeName, key, value) => new Promise((resolve, reject) => {
+      const request = indexedDB.open(databaseName, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore(storeName);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const database = request.result;
+        const transaction = database.transaction(storeName, 'readwrite');
+        transaction.objectStore(storeName).put(value, key);
+        transaction.oncomplete = () => { database.close(); resolve(); };
+        transaction.onerror = () => { database.close(); reject(transaction.error); };
+        transaction.onabort = () => { database.close(); reject(transaction.error); };
+      };
+    });
+    await put('edentext-images', 'images', imageKey, imageData);
+    await put(`edentext-fonts@${documentId}`, 'fonts', 'current', [{
+      family: 'Backup Test Font', weight: 'normal', style: 'normal', data: new Uint8Array([1, 2, 3, 4]),
+    }]);
+  });
+}
+
+async function seedInterruptedRestore(targetPage, unrelatedDatabase) {
+  await targetPage.evaluate(async (databaseFixture) => {
+    const partialDocumentId = 'restore-interrupted-1';
+    const unrelatedDocumentId = 'unrelated-student-1';
+    localStorage.setItem(`edentext-doc@${partialDocumentId}`, JSON.stringify({
+      type: 'doc', content: [{ type: 'paragraph', content: [] }],
+    }));
+    localStorage.setItem(`edentext-doc@${unrelatedDocumentId}`, JSON.stringify({
+      type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Keep unrelated work' }] }],
+    }));
+    localStorage.setItem(`edentext-live@${partialDocumentId}`, '-1');
+    localStorage.setItem(`edentext-live@${unrelatedDocumentId}`, '-2');
+    localStorage.setItem('nthuse-spreadsheet-workbooks-v1', JSON.stringify([
+      { id: 'existing-student-workbook', name: 'Existing student workbook', sheets: [], updatedAt: 1 },
+      { id: 'workbook-interrupted', name: 'Partial workbook', sheets: [], updatedAt: 2 },
+    ]));
+
+    const openStore = (name, storeName, keyPath) => new Promise((resolve, reject) => {
+      const request = indexedDB.open(name, 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains(storeName)) {
+          request.result.createObjectStore(storeName, keyPath ? { keyPath } : undefined);
+        }
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+
+    const catalog = await openStore('nthuse-database-local-v1', 'databases');
+    const catalogTx = catalog.transaction('databases', 'readwrite');
+    catalogTx.objectStore('databases').put({
+      ...databaseFixture,
+      bytes: Uint8Array.from(databaseFixture.bytes),
+    }, databaseFixture.id);
+    catalogTx.objectStore('databases').put({
+      id: 'database-interrupted', name: 'Partial database', updatedAt: 2, bytes: new Uint8Array([1, 2, 3]),
+    }, 'database-interrupted');
+    await new Promise((resolve, reject) => {
+      catalogTx.oncomplete = resolve;
+      catalogTx.onerror = () => reject(catalogTx.error);
+      catalogTx.onabort = () => reject(catalogTx.error);
+    });
+    catalog.close();
+
+    const images = await openStore('edentext-images', 'images');
+    const imageTx = images.transaction('images', 'readwrite');
+    imageTx.objectStore('images').put('data:image/png;base64,AA==', 'backupinterruptedimage');
+    await new Promise((resolve, reject) => {
+      imageTx.oncomplete = resolve;
+      imageTx.onerror = () => reject(imageTx.error);
+      imageTx.onabort = () => reject(imageTx.error);
+    });
+    images.close();
+
+    const staging = await openStore('nthuse-backup-stage-v1', 'metadata', 'key');
+    const plan = {
+      word: [{ sourcePath: 'word/documents/00000.json', id: partialDocumentId, name: 'Partial document', images: {}, fontsPath: null }],
+      images: [{ path: 'word/images/00000.txt', key: 'backupinterruptedimage' }],
+      workbooks: [{ path: 'spreadsheet/workbooks/00000.json', id: 'workbook-interrupted', name: 'Partial workbook' }],
+      databases: [{ metadataPath: 'database/projects/00000.json', sqlitePath: 'database/projects/00000.sqlite', id: 'database-interrupted', name: 'Partial database' }],
+    };
+    const stageTx = staging.transaction('metadata', 'readwrite');
+    stageTx.objectStore('metadata').put({ key: 'state', status: 'restoring', plan });
+    await new Promise((resolve, reject) => {
+      stageTx.oncomplete = resolve;
+      stageTx.onerror = () => reject(stageTx.error);
+      stageTx.onabort = () => reject(stageTx.error);
+    });
+    staging.close();
+  }, unrelatedDatabase);
 }
 
 async function waitForDatabase(predicate, timeout = 10_000) {
@@ -64,6 +200,8 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.workspace-card', { timeout: 20_000 });
+  check(await page.locator('.recovery-notice').count() === 0,
+    'No recovery notice appears when startup finds no interrupted restore');
   check(await page.locator('.workspace-card').count() === 3, 'home screen offers Word, Spreadsheet and Database');
   check((await page.locator('.workspace-card strong').allTextContents()).join('|') === 'Nthuse Word|Nthuse Spreadsheet|Nthuse Database',
     'workspace choices use Nthuse product names');
@@ -387,14 +525,76 @@ try {
   await page.waitForSelector('.database-workspace', { timeout: 20_000 });
   await waitForDatabase((items) => items.length > 0);
   await waitFor(() => document.querySelector('[data-testid="database-auto-state"]')?.textContent === 'Changes stored automatically', null, 10_000);
-  check((await page.locator('.object-item[data-object-kind="table"]').count()) === 3, 'Database opens the sample Students, Courses and Enrolments tables in its object pane');
-  check(await page.locator('.studio-open-tabs .studio-tab').count() === 1
-    && await page.locator('.studio-tab-open').innerText() === 'Students',
-  'Database opens the selected table in an Access-style work tab');
+  check((await page.locator('.object-item[data-object-kind="table"]').count()) === 0,
+    'A fresh Database workspace opens with no demonstration tables or records');
+  const blankDatabaseName = await page.locator('select[aria-label="Open a saved database project"] option:checked').innerText();
+  check(blankDatabaseName === 'Database', 'First use creates and opens a clean blank database project');
   check((await page.locator('.database-save-status').innerText()).includes('This device → Nthuse → Database'),
     'Database shows its separate browser-storage location');
   check(await page.locator('[data-testid="database-manual-state"]').innerText() === 'Not saved manually',
     'Database autosave does not display a manual Saved confirmation');
+
+  await page.getByLabel('New table name').fill('StudentNotes');
+  await page.getByRole('button', { name: 'Create table', exact: true }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: 'Design View', exact: true }).click();
+  await page.getByLabel('New field name').fill('Note');
+  await page.getByRole('button', { name: 'Add field', exact: true }).click();
+  await page.getByRole('button', { name: 'Datasheet View', exact: true }).click();
+  await page.getByRole('button', { name: 'Add record', exact: true }).click();
+  await page.locator('dialog.record-dialog').getByLabel('Note').fill('My first database record');
+  await page.locator('dialog.record-dialog').getByRole('button', { name: 'Add record', exact: true }).click();
+  await page.getByText('My first database record', { exact: true }).waitFor();
+  await waitFor(() => document.querySelector('[data-testid="database-auto-state"]')?.textContent === 'Changes stored automatically', null, 10_000);
+  const studentDatabaseId = await page.locator('select[aria-label="Open a saved database project"]').inputValue();
+  await page.locator('.database-name-control input').fill('BGCSE Practice Library');
+  await page.getByRole('button', { name: 'Rename', exact: true }).click();
+  await waitForDatabase((items) => items.some((item) => item.id === studentDatabaseId && item.name === 'BGCSE Practice Library'));
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.database-workspace', { timeout: 20_000 });
+  await page.locator('select[aria-label="Open a saved database project"]').selectOption(studentDatabaseId);
+  await page.locator('.object-item[data-object-kind="table"]').filter({ hasText: 'StudentNotes' }).click();
+  check(await page.locator('.record-table tbody').innerText().then((text) => text.includes('My first database record')),
+    'Student-created tables and records survive reload in a database named like the old example');
+
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+  await page.getByRole('button', { name: 'Open learning example', exact: true }).click();
+  await page.locator('.object-item[data-object-kind="table"]').filter({ hasText: 'Students' }).waitFor();
+  const learningExampleId = await page.locator('select[aria-label="Open a saved database project"]').inputValue();
+  check((await page.locator('.object-item[data-object-kind="table"]').count()) === 3,
+    'The optional demonstration project is created explicitly as a test fixture');
+  check(await page.locator('.studio-open-tabs .studio-tab').count() === 1
+    && await page.locator('.studio-tab-open').innerText() === 'Students',
+  'Explicit learning example opens its Students table in an Access-style work tab');
+
+  const oldExampleBytes = await readDatabaseFile(page, learningExampleId);
+  const sameNamedStudentBytes = await readDatabaseFile(page, studentDatabaseId);
+  await page.evaluate(() => localStorage.removeItem('nthuse-database-last-open-v1'));
+  check(await page.evaluate(() => localStorage.getItem('nthuse-database-last-open-v1')) === null,
+    'Upgrade fixture removes the remembered active database ID');
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.database-workspace', { timeout: 20_000 });
+  await page.waitForSelector('[data-testid="database-auto-state"]', { timeout: 20_000 });
+  await waitForDatabase((items) => items.some((item) => item.id === studentDatabaseId)
+    && items.some((item) => item.id === learningExampleId));
+  const upgradeDefaultId = await page.locator('select[aria-label="Open a saved database project"]').inputValue();
+  const upgradeDefaultTableCount = await page.locator('.object-item[data-object-kind="table"]').count();
+  check(upgradeDefaultId !== learningExampleId && upgradeDefaultId !== studentDatabaseId && upgradeDefaultTableCount === 0,
+    `An older installation without a remembered selection upgrades into a clean blank database (active ${upgradeDefaultId}; student ${studentDatabaseId}; example ${learningExampleId}; tables ${upgradeDefaultTableCount})`);
+  await page.locator('select[aria-label="Open a saved database project"]').selectOption({ value: studentDatabaseId });
+  await page.locator('.object-item[data-object-kind="table"]').filter({ hasText: 'StudentNotes' }).click();
+  check(await page.locator('.record-table tbody').innerText().then((text) => text.includes('My first database record')),
+    'The same-named student database and its records remain accessible after upgrade');
+  await page.locator('select[aria-label="Open a saved database project"]').selectOption({ value: learningExampleId });
+  await page.locator('.object-item[data-object-kind="table"]').filter({ hasText: 'Students' }).waitFor();
+  check((await page.locator('.object-item[data-object-kind="table"]').count()) === 3,
+    'The previously saved learning example remains available after upgrade');
+  const preservedExampleBytes = await readDatabaseFile(page, learningExampleId);
+  const preservedStudentBytes = await readDatabaseFile(page, studentDatabaseId);
+  check(preservedExampleBytes.bytes.join(',') === oldExampleBytes.bytes.join(',')
+    && preservedStudentBytes.bytes.join(',') === sameNamedStudentBytes.bytes.join(','),
+  'Upgrade leaves both the old example and the same-named student database bytes unchanged');
+
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await waitFor(() => document.querySelector('[data-testid="database-manual-state"]')?.textContent?.trim() === 'Saved', null, 10_000);
   check(true, 'Database manual Save confirms only after its namespaced storage write');
@@ -569,10 +769,10 @@ try {
     && localStorage.getItem('edentext-doc')?.includes('Word workspace regression')),
   'Database writes do not overwrite Spreadsheet or Word storage');
 
-  await page.getByLabel('Open a saved database project').selectOption({ label: 'BGCSE Practice Library' });
+  await page.getByLabel('Open a saved database project').selectOption({ value: learningExampleId });
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await waitFor(() => document.querySelector('[data-testid="database-manual-state"]')?.textContent?.trim() === 'Saved', null, 10_000);
-  await waitForDatabase((items) => items.some((item) => item.name === 'BGCSE Practice Library'));
+  await waitForDatabase((items) => items.some((item) => item.id === learningExampleId));
 
   await page.getByRole('button', { name: 'External Data', exact: true }).click();
   const databaseDownload = page.waitForEvent('download');
@@ -645,12 +845,379 @@ try {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.database-workspace', { timeout: 20_000 });
-  await page.locator('select[aria-label="Open a saved database project"]').selectOption({ label: 'BGCSE Practice Library' });
+  await page.locator('select[aria-label="Open a saved database project"]').selectOption({ value: learningExampleId });
   await page.getByRole('button', { name: 'Tables', exact: true }).click();
   await page.locator('.object-item[data-object-kind="table"]').filter({ hasText: 'Enrolments' }).click();
   check(await page.locator('.record-table tbody tr').count() === 4,
     'Database reopens the saved project and its four enrolment records after a page reload');
   check(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)), 'production service worker controls the unified site');
+
+  await seedWordBackupAssets(page);
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.workspace-card', { timeout: 20_000 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Backup & Restore' }).click();
+  const backupDialog = page.locator('.backup-dialog');
+  await backupDialog.waitFor({ state: 'visible' });
+  await page.waitForFunction(() => {
+    const input = document.querySelector('.backup-dialog input[type="file"]');
+    return input instanceof HTMLInputElement && !input.disabled;
+  });
+  const mobileDialogFits = await page.evaluate(() => {
+    const bounds = document.querySelector('.backup-dialog')?.getBoundingClientRect();
+    return !!bounds && bounds.width <= innerWidth && bounds.left >= 0 && bounds.right <= innerWidth + 1
+      && document.documentElement.scrollWidth <= innerWidth;
+  });
+  check(mobileDialogFits, 'Backup and Restore controls fit a 390 × 844 phone viewport');
+  await page.evaluate(() => Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined }));
+  const backupDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Create backup', exact: true }).click();
+  const backupDownload = await backupDownloadPromise;
+  const backupPath = await backupDownload.path();
+  const backupBytes = await readFile(backupPath);
+  check(backupDownload.suggestedFilename().endsWith('.zip') && backupBytes.length > 1000,
+    'Backup UI downloads a non-empty ZIP archive on the bounded-memory fallback');
+
+  const archiveEntries = unzipSync(new Uint8Array(backupBytes));
+  const manifest = JSON.parse(strFromU8(archiveEntries['manifest.json']));
+  const allArchiveText = Buffer.concat(Object.values(archiveEntries).map((entry) => Buffer.from(entry)));
+  check(manifest.format === 'nthuse-unified-backup' && manifest.version === 1,
+    'Backup ZIP contains the supported versioned manifest');
+  check(manifest.workspaces.word >= 2 && manifest.workspaces.spreadsheet >= 2 && manifest.workspaces.database >= 2,
+    'One backup includes multiple saved Word documents, workbooks and Database projects');
+  check(!allArchiveText.includes(Buffer.from('nthuse-backup-secret-fixture-key')),
+    'Backup archive excludes the configured AI API key');
+  check(manifest.entries.some((entry) => entry.kind === 'image')
+    && manifest.entries.some((entry) => entry.kind === 'fonts'),
+  'Backup archive includes Word image bytes and embedded font data');
+
+  const restoreContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: 'allow',
+  });
+  const restorePage = await restoreContext.newPage();
+  restorePage.on('pageerror', (error) => failures.push(`restore context: ${String(error)}`));
+  await restorePage.goto(origin, { waitUntil: 'load' });
+  await restorePage.waitForSelector('.workspace-card', { timeout: 20_000 });
+  check(await restorePage.evaluate(() => localStorage.getItem('nthuse-spreadsheet-workbooks-v1') === null
+    && !Object.keys(localStorage).some((key) => /^edentext-doc(?:@.+)?$/.test(key))),
+  'Fresh browser context starts without source Word or Spreadsheet work');
+  await restorePage.getByRole('button', { name: 'Backup & Restore' }).click();
+  const restoreInput = restorePage.locator('.backup-dialog input[type="file"]');
+  await restorePage.waitForFunction(() => {
+    const input = document.querySelector('.backup-dialog input[type="file"]');
+    return input instanceof HTMLInputElement && !input.disabled;
+  });
+  await restoreInput.setInputFiles(backupPath);
+  await restorePage.locator('.message.success').waitFor({ timeout: 60_000 });
+  const restoredCounts = await restorePage.evaluate(() => ({
+    word: Object.keys(localStorage).filter((key) => key.startsWith('edentext-live@')).filter((key) => {
+      const id = key.slice('edentext-live@'.length);
+      return localStorage.getItem(id ? `edentext-doc@${id}` : 'edentext-doc') !== null;
+    }).length,
+    spreadsheets: JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]'),
+  }));
+  const restoredDatabaseCatalog = await restorePage.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open('nthuse-database-local-v1');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      const read = database.transaction('databases', 'readonly').objectStore('databases').getAll();
+      read.onsuccess = () => {
+        resolve(read.result.map(({ id, name, updatedAt, bytes }) => ({
+          id, name, updatedAt, bytes: Array.from(bytes),
+        })));
+        database.close();
+      };
+      read.onerror = () => { database.close(); reject(read.error); };
+    };
+  }));
+  check(restoredCounts.word === manifest.workspaces.word
+    && restoredCounts.spreadsheets.length === manifest.workspaces.spreadsheet
+    && restoredDatabaseCatalog.length === manifest.workspaces.database,
+  'Fresh-context restore recreates all three workspace inventories');
+  const restoredWordAssets = await restorePage.evaluate(async () => {
+    const documentIds = Object.keys(localStorage)
+      .filter((key) => key.startsWith('edentext-live@restore-')
+        && localStorage.getItem(`edentext-doc@${key.slice('edentext-live@'.length)}`))
+      .map((key) => key.slice('edentext-live@'.length));
+    const fixtureId = documentIds.find((id) => localStorage.getItem(`edentext-doc-name@${id}`) === 'Backup Word Fixture');
+    if (!fixtureId) return { fixture: false };
+    const document = JSON.parse(localStorage.getItem(`edentext-doc@${fixtureId}`));
+    const imageKey = document.content.flatMap((node) => node.content ?? [])
+      .map((node) => node.attrs?.src).find((src) => typeof src === 'string' && src.startsWith('idb:'))?.slice(4);
+    const read = (databaseName, storeName, key) => new Promise((resolve, reject) => {
+      const request = indexedDB.open(databaseName);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(storeName)) { database.close(); resolve(undefined); return; }
+        const get = database.transaction(storeName, 'readonly').objectStore(storeName).get(key);
+        get.onsuccess = () => { database.close(); resolve(get.result); };
+        get.onerror = () => { database.close(); reject(get.error); };
+      };
+    });
+    const image = imageKey ? await read('edentext-images', 'images', imageKey) : undefined;
+    const fonts = await read(`edentext-fonts@${fixtureId}`, 'fonts', 'current');
+    return {
+      fixture: document.content.some((node) => node.content?.some((child) => child.text === 'Restorable Word fixture')),
+      properties: JSON.parse(localStorage.getItem(`edentext-doc-properties@${fixtureId}`) ?? 'null'),
+      image: typeof image === 'string' && image.startsWith('data:image/png'),
+      font: fonts?.[0]?.family === 'Backup Test Font' && [...fonts[0].data].join(',') === '1,2,3,4',
+    };
+  });
+  const hasSpreadsheetFormula = restoredCounts.spreadsheets.some((workbook) => workbook.sheets.some((sheet) =>
+    (sheet.celldata ?? []).some((cell) => cell.v?.f === '=SUM(A1:A2)')));
+  check(restoredWordAssets.fixture && restoredWordAssets.properties?.author === 'Backup test'
+    && restoredWordAssets.image && restoredWordAssets.font,
+  'Word round trip preserves document content, metadata, IndexedDB image and embedded font');
+  check(hasSpreadsheetFormula, 'Spreadsheet round trip preserves a workbook formula');
+
+  const SQL = await initSqlJs({
+    locateFile: (filename) => resolve(ROOT, 'node_modules/sql.js/dist', filename),
+  });
+  const restoredDatabaseContent = restoredDatabaseCatalog.map((stored) => {
+    const database = new SQL.Database(Uint8Array.from(stored.bytes));
+    try {
+      const rows = database.exec(`SELECT payload FROM "__nthuse_workspace" WHERE key = 'main'`);
+      const project = JSON.parse(rows[0].values[0][0]);
+      const count = (table) => Number(database.exec(`SELECT COUNT(*) FROM "${table.replaceAll('"', '""')}"`)[0].values[0][0]);
+      const recordCount = project.tables.reduce((total, table) => total + count(table.name), 0);
+      return {
+        id: project.id,
+        name: project.name,
+        records: recordCount,
+        relationships: project.relationships.length,
+        queries: count('__nthuse_saved_queries'),
+        forms: count('__nthuse_forms'),
+        reports: count('__nthuse_reports'),
+      };
+    } finally {
+      database.close();
+    }
+  });
+  check(restoredDatabaseContent.every((project) => project.id === restoredDatabaseCatalog.find((item) => item.name === project.name)?.id)
+    && restoredDatabaseContent.some((project) => project.records > 0 && project.relationships > 0
+      && project.queries > 0 && project.forms > 0 && project.reports > 0),
+  'Database round trip preserves SQLite records, project IDs, relationships, queries, forms and reports');
+
+  const existingDatabaseFiles = new Map(restoredDatabaseCatalog.map((stored) => [stored.id, stored.bytes]));
+  await restorePage.evaluate(() => {
+    const wordId = 'existing-student-work';
+    localStorage.setItem(`edentext-doc@${wordId}`, JSON.stringify({
+      type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Keep existing work' }] }],
+    }));
+    localStorage.setItem(`edentext-doc-name@${wordId}`, 'Existing student document');
+    localStorage.setItem(`edentext-live@${wordId}`, String(-Date.now()));
+    const key = 'nthuse-spreadsheet-workbooks-v1';
+    const workbooks = JSON.parse(localStorage.getItem(key) ?? '[]');
+    workbooks.push({
+      id: 'existing-student-workbook', name: 'Existing student spreadsheet',
+      sheets: [{ name: 'Student', celldata: [{ r: 0, c: 0, v: { v: 'Keep this cell' } }] }],
+      updatedAt: Date.now(),
+    });
+    localStorage.setItem(key, JSON.stringify(workbooks));
+  });
+  await restoreInput.setInputFiles(backupPath);
+  await restorePage.locator('.message.success').waitFor({ timeout: 60_000 });
+  const additiveResult = await restorePage.evaluate(() => ({
+    word: Object.keys(localStorage).filter((key) => key.startsWith('edentext-live@')).filter((key) => {
+      const id = key.slice('edentext-live@'.length);
+      return localStorage.getItem(id ? `edentext-doc@${id}` : 'edentext-doc') !== null;
+    }).length,
+    workbooks: JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]'),
+    sentinelDocument: localStorage.getItem('edentext-doc@existing-student-work')?.includes('Keep existing work'),
+    sentinelWorkbook: JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]')
+      .find((workbook) => workbook.id === 'existing-student-workbook')?.sheets?.[0]?.celldata?.[0]?.v?.v === 'Keep this cell',
+  }));
+  const additiveDatabases = await restorePage.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open('nthuse-database-local-v1');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      const read = database.transaction('databases', 'readonly').objectStore('databases').getAll();
+      read.onsuccess = () => {
+        resolve(read.result.map(({ id, name, bytes }) => ({ id, name, bytes: Array.from(bytes) })));
+        database.close();
+      };
+      read.onerror = () => { database.close(); reject(read.error); };
+    };
+  }));
+  const preservedDatabaseFiles = [...existingDatabaseFiles].every(([id, bytes]) =>
+    additiveDatabases.find((item) => item.id === id)?.bytes.join(',') === bytes.join(','));
+  const restoredWordNames = await restorePage.evaluate(() => Object.keys(localStorage)
+    .filter((key) => key.startsWith('edentext-live@restore-'))
+    .map((key) => localStorage.getItem(`edentext-doc-name@${key.slice('edentext-live@'.length)}`)));
+  check(additiveResult.word === manifest.workspaces.word * 2 + 1
+    && additiveResult.workbooks.length === manifest.workspaces.spreadsheet * 2 + 1
+    && additiveDatabases.length === manifest.workspaces.database * 2
+    && additiveResult.sentinelDocument && additiveResult.sentinelWorkbook && preservedDatabaseFiles,
+  'Restoring into populated storage adds copies without changing existing student work');
+  check(restoredWordNames.some((name) => name?.includes('(restored)'))
+    && additiveResult.workbooks.some((workbook) => workbook.name.includes('(restored)'))
+    && additiveDatabases.some((database) => database.name.includes('(restored)')),
+  'Duplicate Word, Spreadsheet and Database names are disambiguated');
+
+  const countsBeforeInvalidFiles = {
+    word: additiveResult.word,
+    spreadsheets: additiveResult.workbooks.length,
+    databases: additiveDatabases.length,
+  };
+  const imageKeysBeforeFailure = await restorePage.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open('edentext-images');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains('images')) { database.close(); resolve([]); return; }
+      const read = database.transaction('images', 'readonly').objectStore('images').getAllKeys();
+      read.onsuccess = () => { database.close(); resolve(read.result.map(String).sort()); };
+      read.onerror = () => { database.close(); reject(read.error); };
+    };
+  }));
+  const tryRestoreBuffer = async (name, buffer) => {
+    await restoreInput.setInputFiles({ name, mimeType: 'application/zip', buffer });
+    await restorePage.locator('.message.error').waitFor({ timeout: 20_000 });
+    return restorePage.locator('.message.error').innerText();
+  };
+  const corruptMessage = await tryRestoreBuffer('corrupt.zip', Buffer.from('not a zip archive'));
+  const unsupportedManifest = {
+    format: 'nthuse-unified-backup',
+    version: 999,
+    backupId: 'unsupported-test',
+    createdAt: new Date().toISOString(),
+    workspaces: { word: 0, spreadsheet: 0, database: 0 },
+    limitations: [],
+    entries: [],
+  };
+  const unsupportedZip = zipSync({ 'manifest.json': strToU8(JSON.stringify(unsupportedManifest)) });
+  const unsupportedMessage = await tryRestoreBuffer('unsupported.zip', Buffer.from(unsupportedZip));
+  check(corruptMessage.length > 0 && unsupportedMessage.includes('Unsupported Nthuse backup version'),
+    'Corrupt archives and unsupported versions show explicit restore errors');
+  const countsAfterInvalidFiles = await restorePage.evaluate(() => ({
+    word: Object.keys(localStorage).filter((key) => key.startsWith('edentext-live@')).filter((key) => {
+      const id = key.slice('edentext-live@'.length);
+      return localStorage.getItem(id ? `edentext-doc@${id}` : 'edentext-doc') !== null;
+    }).length,
+    spreadsheets: JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]').length,
+  }));
+  check(countsAfterInvalidFiles.word === countsBeforeInvalidFiles.word
+    && countsAfterInvalidFiles.spreadsheets === countsBeforeInvalidFiles.spreadsheets,
+  'Invalid backup files do not change existing workspace data');
+
+  await restorePage.evaluate(() => {
+    window.__originalStorageSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith('edentext-doc@restore-')) throw new DOMException('Simulated storage quota failure', 'QuotaExceededError');
+      return window.__originalStorageSetItem.call(this, key, value);
+    };
+  });
+  await restoreInput.setInputFiles(backupPath);
+  await restorePage.locator('.message.error').waitFor({ timeout: 60_000 });
+  const quotaError = await restorePage.locator('.message.error').innerText();
+  await restorePage.evaluate(() => { Storage.prototype.setItem = window.__originalStorageSetItem; });
+  const afterQuotaFailure = await restorePage.evaluate(async () => {
+    const wordIds = Object.keys(localStorage).filter((key) => key.startsWith('edentext-live@')).filter((key) => {
+      const id = key.slice('edentext-live@'.length);
+      return localStorage.getItem(id ? `edentext-doc@${id}` : 'edentext-doc') !== null;
+    }).sort();
+    const spreadsheetCount = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]').length;
+    const request = indexedDB.open('edentext-images');
+    const images = await new Promise((resolve, reject) => {
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains('images')) { database.close(); resolve([]); return; }
+        const read = database.transaction('images', 'readonly').objectStore('images').getAllKeys();
+        read.onsuccess = () => { database.close(); resolve(read.result.map(String).sort()); };
+        read.onerror = () => { database.close(); reject(read.error); };
+      };
+    });
+    return { wordIds, spreadsheetCount, images };
+  });
+  check(quotaError.length > 0
+    && afterQuotaFailure.wordIds.length === countsBeforeInvalidFiles.word
+    && afterQuotaFailure.spreadsheetCount === countsBeforeInvalidFiles.spreadsheets
+    && afterQuotaFailure.images.join(',') === imageKeysBeforeFailure.join(','),
+  'Failed workspace writes report the error and roll back partial restore assets');
+
+  await restoreContext.close();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+
+  const savedDatabases = await readDatabaseCatalog();
+  const unrelatedDatabase = await readDatabaseFile(
+    page,
+    learningExampleId,
+  );
+  const recoveryContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const recoveryPage = await recoveryContext.newPage();
+  recoveryPage.on('pageerror', (error) => {
+    if (!String(error).includes('Simulated interrupted-restore cleanup failure')) {
+      failures.push(`recovery context: ${String(error)}`);
+    }
+  });
+  await recoveryPage.goto(origin, { waitUntil: 'load' });
+  await recoveryPage.waitForSelector('.workspace-card', { timeout: 20_000 });
+  await seedInterruptedRestore(recoveryPage, unrelatedDatabase);
+  await recoveryPage.addInitScript(() => {
+    const originalDelete = indexedDB.deleteDatabase.bind(indexedDB);
+    window.__nthuseOriginalDeleteDatabase = originalDelete;
+    if (sessionStorage.getItem('nthuse-test-block-restore-cleanup') === '1') {
+      Object.defineProperty(indexedDB, 'deleteDatabase', {
+        configurable: true,
+        value: (name) => {
+          if (name === 'edentext-fonts@restore-interrupted-1') {
+            throw new DOMException('Simulated interrupted-restore cleanup failure.', 'InvalidStateError');
+          }
+          return originalDelete(name);
+        },
+      });
+    }
+  });
+  await recoveryPage.evaluate(() => sessionStorage.setItem('nthuse-test-block-restore-cleanup', '1'));
+  await recoveryPage.goto(`${origin}/?recovery-test#/database`, { waitUntil: 'domcontentloaded' });
+  const recoveryOutcome = await Promise.race([
+    recoveryPage.getByRole('heading', { name: 'Could not recover saved work' }).waitFor({ timeout: 20_000 }).then(() => 'failed'),
+    recoveryPage.locator('.database-workspace').waitFor({ timeout: 20_000 }).then(() => 'opened'),
+  ]).catch(() => 'timeout');
+  if (recoveryOutcome !== 'failed') {
+    console.log('Startup recovery debug:', recoveryOutcome, await recoveryPage.locator('.nthuse-shell').innerText(),
+      await recoveryPage.evaluate(() => ({ stage: indexedDB.databases ? 'available' : 'unknown', block: sessionStorage.getItem('nthuse-test-block-restore-cleanup') })));
+    throw new Error('Interrupted restore did not display a recovery error before opening Database.');
+  }
+  check(await recoveryPage.locator('.database-workspace').count() === 0,
+    'Workspace navigation stays blocked when interrupted-restore recovery fails');
+  check((await recoveryPage.getByRole('alert').innerText()).includes('Simulated interrupted-restore cleanup failure'),
+    'Startup recovery shows the cleanup error and offers a retry');
+  await recoveryPage.evaluate(() => {
+    sessionStorage.removeItem('nthuse-test-block-restore-cleanup');
+    Object.defineProperty(indexedDB, 'deleteDatabase', {
+      configurable: true,
+      value: window.__nthuseOriginalDeleteDatabase,
+    });
+  });
+  await recoveryPage.getByRole('button', { name: 'Retry recovery' }).click();
+  await recoveryPage.locator('.database-workspace').waitFor({ timeout: 30_000 });
+  const recoveredNotice = recoveryPage.locator('.recovery-notice');
+  await recoveredNotice.waitFor({ state: 'visible', timeout: 10_000 });
+  check(await recoveredNotice.getAttribute('role') === 'status'
+    && (await recoveredNotice.innerText()) === 'An interrupted restore was rolled back. Existing work was not changed.',
+  'Successful interrupted-restore recovery is announced accessibly after the workspace is ready');
+  const recoveryPreservedWork = await recoveryPage.evaluate(() => ({
+    unrelatedDocument: localStorage.getItem('edentext-doc@unrelated-student-1')?.includes('Keep unrelated work'),
+    partialDocument: localStorage.getItem('edentext-doc@restore-interrupted-1'),
+    workbooks: JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]'),
+  }));
+  const recoveredCatalog = await readDatabaseCatalog(recoveryPage);
+  const recoveredUnrelatedDatabase = await readDatabaseFile(recoveryPage, unrelatedDatabase.id);
+  check(recoveryPreservedWork.unrelatedDocument
+    && recoveryPreservedWork.partialDocument === null
+    && recoveryPreservedWork.workbooks.length === 1
+    && recoveryPreservedWork.workbooks[0].id === 'existing-student-workbook'
+    && recoveredCatalog.length === 1
+    && recoveredCatalog[0].id === unrelatedDatabase.id
+    && recoveredUnrelatedDatabase.bytes.join(',') === unrelatedDatabase.bytes.join(','),
+  'Startup retry rolls back only partial restore items and preserves unrelated workspace data');
+  await recoveryContext.close();
 
   await context.setOffline(true);
   await page.goto(`${origin}/#/word`, { waitUntil: 'domcontentloaded', timeout: 30_000 });
