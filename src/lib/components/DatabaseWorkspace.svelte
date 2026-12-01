@@ -591,6 +591,15 @@
     message = '';
   }
 
+  function showRecordDialog(dialog: HTMLDialogElement) {
+    dialog.showModal();
+    return {
+      destroy() {
+        if (dialog.open) dialog.close();
+      },
+    };
+  }
+
   function saveRecord(event: SubmitEvent) {
     event.preventDefault();
     if (!selectedTable) return;
@@ -1456,7 +1465,7 @@
   </main>
 
   {#if databaseOpened && selectedTable && view === 'tables' && Object.keys(recordDraft).length > 0}
-    <dialog open class="record-dialog" aria-labelledby="record-dialog-title">
+    <dialog use:showRecordDialog class="record-dialog" aria-labelledby="record-dialog-title" oncancel={(event) => event.preventDefault()}>
       <form onsubmit={saveRecord}>
         <div class="dialog-heading"><div><p class="dialog-eyebrow">{selectedTable.name}</p><h2 id="record-dialog-title">{editingRecordId ? 'Edit record' : 'New record'}</h2></div><button type="button" class="icon-button" aria-label="Close form" onclick={() => { recordDraft = {}; editingRecordId = ''; }}>×</button></div>
         <div class="record-form dialog-form">

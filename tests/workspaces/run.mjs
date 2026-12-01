@@ -585,6 +585,28 @@ try {
   });
   check(databasePhoneFits, 'Database navigation and project controls fit a phone viewport');
 
+  await page.locator('.studio-ribbon-tabs').getByRole('button', { name: 'Home', exact: true }).click();
+  await page.locator('.studio-ribbon').getByRole('button', { name: 'New record', exact: true }).click();
+  const phoneRecordDialog = page.locator('dialog.record-dialog');
+  await phoneRecordDialog.waitFor({ state: 'visible' });
+  const recordDialogLayersCorrectly = await page.evaluate(() => {
+    const dialog = document.querySelector('dialog.record-dialog');
+    const ribbon = document.querySelector('.studio-ribbon-tabs');
+    if (!(dialog instanceof HTMLDialogElement) || !(ribbon instanceof HTMLElement) || !dialog.matches(':modal')) return false;
+    const dialogRect = dialog.getBoundingClientRect();
+    const ribbonRect = ribbon.getBoundingClientRect();
+    const left = Math.max(dialogRect.left, ribbonRect.left);
+    const right = Math.min(dialogRect.right, ribbonRect.right);
+    const top = Math.max(dialogRect.top, ribbonRect.top);
+    const bottom = Math.min(dialogRect.bottom, ribbonRect.bottom);
+    if (left >= right || top >= bottom) return false;
+    const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+    return hit === dialog || dialog.contains(hit);
+  });
+  check(recordDialogLayersCorrectly, 'New Record modal and backdrop appear above the mobile Database ribbon');
+  await phoneRecordDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await phoneRecordDialog.waitFor({ state: 'detached' });
+
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.database-workspace', { timeout: 20_000 });
