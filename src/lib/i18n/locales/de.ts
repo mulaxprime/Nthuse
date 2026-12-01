@@ -29,7 +29,7 @@ const de: Messages = {
   settings: {
     title: 'Einstellungen',
     documents: 'Automatisches Speichern',
-    autosaveHint: 'Das Dokument wird beim Schreiben in diesem Browser gespeichert, sodass beim Neuladen oder bei einem Absturz nichts verloren geht. Es verlässt Ihren Computer nie.',
+    autosaveHint: 'Das Dokument wird bei erfolgreicher automatischer Speicherung in diesem Browser gespeichert. Der Browserspeicher kann gelöscht oder nicht verfügbar sein. Wenn Sie KI verwenden, können ausgewählte Inhalte an den von Ihnen konfigurierten Endpunkt gesendet werden.',
     sections: { general: 'Allgemein', editing: 'Bearbeiten', view: 'Ansicht', review: 'Überprüfen', ai: 'KI', privacy: 'Datenschutz' },
     languageHint: 'Menüs, Dialoge und Meldungen',
     dateFormat: 'Datums- und Zeitformat',

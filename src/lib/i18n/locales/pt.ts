@@ -29,7 +29,7 @@ const pt: Messages = {
   settings: {
     title: 'Definições',
     documents: 'Gravação automática',
-    autosaveHint: 'O documento é guardado neste navegador enquanto escreve, pelo que nada se perde se a página for recarregada ou houver uma falha. Nunca sai do seu computador.',
+    autosaveHint: 'O documento é guardado neste navegador quando a gravação automática é concluída com êxito. Os dados do navegador podem ser apagados ou ficar indisponíveis. Se utilizar IA, o contexto selecionado pode ser enviado para o ponto final que configurar.',
     sections: { general: 'Geral', editing: 'Edição', view: 'Ver', review: 'Revisão', ai: 'IA', privacy: 'Privacidade' },
     languageHint: 'Menus, caixas de diálogo e mensagens',
     dateFormat: 'Formato de data e hora',

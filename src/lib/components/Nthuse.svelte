@@ -1,11 +1,15 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { embedded } from '../embed/mode';
   import BackupRestoreDialog from './BackupRestoreDialog.svelte';
+  import LegalLinks from './LegalLinks.svelte';
+  import LegalPage from './LegalPage.svelte';
 
   type Workspace = 'word' | 'spreadsheet' | 'database';
+  type LegalPageName = 'terms' | 'privacy' | 'acceptable-use' | 'ai-data';
+  type Route = Workspace | LegalPageName | 'home';
 
-  let route = $state<Workspace | 'home'>('home');
+  let route = $state<Route>('home');
   let workspaceComponent = $state<any>(null);
   let loading = $state(false);
   let loadError = $state('');
@@ -15,20 +19,33 @@
   let recoveryNotice = $state('');
   let loadToken = 0;
 
-  function workspaceFromHash(): Workspace | 'home' {
+  function routeFromHash(): Route {
     if (embedded) return 'word';
     const path = window.location.hash.replace(/^#\/?/, '').split('/')[0];
-    return path === 'word' || path === 'spreadsheet' || path === 'database' ? path : 'home';
+    return path === 'word' || path === 'spreadsheet' || path === 'database'
+      || path === 'terms' || path === 'privacy' || path === 'acceptable-use' || path === 'ai-data'
+      ? path
+      : 'home';
+  }
+
+  function isLegalPage(value: Route): value is LegalPageName {
+    return value === 'terms' || value === 'privacy' || value === 'acceptable-use' || value === 'ai-data';
   }
 
   async function syncRoute() {
     if (recoveryState !== 'ready') return;
     const token = ++loadToken;
-    const next = workspaceFromHash();
+    const next = routeFromHash();
     route = next;
     loadError = '';
     workspaceComponent = null;
+    loading = false;
     if (next === 'home') return;
+    if (isLegalPage(next)) {
+      await tick();
+      if (token === loadToken) document.getElementById('legal-title')?.focus();
+      return;
+    }
 
     loading = true;
     try {
@@ -123,10 +140,13 @@
             <span class="card-arrow" aria-hidden="true">→</span>
           </button>
         </div>
-        <p class="offline-note">Your work is saved on this device.</p>
+        <p class="offline-note">Workspaces use browser storage, which can be cleared or unavailable. Export important work. AI requests send selected context to the endpoint you configure.</p>
         <button class="backup-button" type="button" onclick={() => { backupDialogOpen = true; }}>Backup &amp; Restore</button>
+        <LegalLinks />
       </div>
     </main>
+  {:else if isLegalPage(route)}
+    <LegalPage page={route} />
   {:else}
     <header class="workspace-bar">
       <a class="brand-link" href="#/" onclick={goHome} aria-label="Return to Nthuse home">
@@ -135,6 +155,7 @@
       </a>
       <span class="workspace-name">{route === 'word' ? 'Nthuse Word' : route === 'spreadsheet' ? 'Nthuse Spreadsheet' : 'Nthuse Database'}</span>
       <button class="backup-button" type="button" onclick={() => { backupDialogOpen = true; }}>Backup &amp; Restore</button>
+      <LegalLinks mode="menu" />
       <button class="switch-button" onclick={goHome}>Workspaces</button>
     </header>
     <div class="workspace-stage">
@@ -151,7 +172,7 @@
       {/if}
     </div>
   {/if}
-  {#if recoveryNotice && recoveryState === 'ready' && (route === 'home' || (!loading && workspaceComponent))}
+  {#if recoveryNotice && recoveryState === 'ready' && (route === 'home' || isLegalPage(route) || (!loading && workspaceComponent))}
     <aside class="recovery-notice" role="status" aria-live="polite">{recoveryNotice}</aside>
   {/if}
   {#if backupDialogOpen}
@@ -300,7 +321,8 @@
   .card-copy span { color: #61727d; font-size: 0.9rem; }
   .card-arrow { color: #78909d; font-size: 1.3rem; }
 
-  .offline-note { margin: 28px 0 0; color: #75858e; font-size: 0.84rem; }
+  .offline-note { margin: 28px 0 0; color: #75858e; font-size: 0.84rem; line-height: 1.5; }
+  :global(.home-content > .legal-links) { margin-top: 16px; }
 
   .workspace-bar {
     z-index: 20;
@@ -345,6 +367,7 @@
   @media (max-width: 480px) {
     .workspace-bar { gap: 8px; padding-inline: 10px; font-size: 0.8rem; }
     .workspace-bar .backup-button { margin-left: 0; padding-inline: 8px; }
+    .workspace-name { display: none; }
     .workspace-card { grid-template-columns: 46px minmax(0, 1fr) 18px; gap: 11px; padding: 14px; }
     .card-icon { width: 44px; height: 44px; }
     .card-copy span { font-size: 0.82rem; }

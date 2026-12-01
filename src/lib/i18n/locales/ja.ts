@@ -31,7 +31,7 @@ const ja: Messages = {
   settings: {
     title: '設定',
     documents: '自動保存',
-    autosaveHint: '入力中の文書はこのブラウザーに保存されるため、再読み込みやクラッシュでも失われません。文書がコンピューターの外に出ることはありません。',
+    autosaveHint: '自動保存が成功すると、文書はこのブラウザーに保存されます。ブラウザーの保存データは削除されたり、利用できなくなったりすることがあります。AI を使うと、選択したコンテキストが設定したエンドポイントに送信される場合があります。',
     sections: { general: '一般', editing: '編集', view: '表示', review: '校閲', ai: 'AI', privacy: 'プライバシー' },
     languageHint: 'メニュー、ダイアログ、メッセージ',
     dateFormat: '日付と時刻の形式',

@@ -30,7 +30,7 @@ const zhHans: Messages = {
   settings: {
     title: '设置',
     documents: '自动保存',
-    autosaveHint: '文档会在您书写时保存在此浏览器中，因此重新加载或崩溃都不会丢失内容。文档绝不会离开您的电脑。',
+    autosaveHint: '自动保存成功时，文档会保存在此浏览器中。浏览器存储可能被清除或不可用。使用 AI 时，所选上下文可能会发送到您配置的端点。',
     sections: { general: '常规', editing: '编辑', view: '视图', review: '审阅', ai: 'AI', privacy: '隐私' },
     languageHint: '菜单、对话框和消息',
     dateFormat: '日期和时间格式',

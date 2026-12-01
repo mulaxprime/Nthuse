@@ -206,10 +206,95 @@ try {
   check((await page.locator('.workspace-card strong').allTextContents()).join('|') === 'Nthuse Word|Nthuse Spreadsheet|Nthuse Database',
     'workspace choices use Nthuse product names');
 
+  const legalPages = [
+    ['terms', 'Terms & Conditions'],
+    ['privacy', 'Privacy Policy'],
+    ['acceptable-use', 'Acceptable Use Policy'],
+    ['ai-data', 'AI & Data Notice'],
+  ];
+  const homeLegalLinks = page.locator('.home-screen nav.legal-links a');
+  check(await homeLegalLinks.count() === 4
+    && (await homeLegalLinks.evaluateAll((links) => links.map((link) => link.getAttribute('href')).join('|')))
+      === '#/terms|#/privacy|#/acceptable-use|#/ai-data',
+  'home screen links to all four legal pages');
+
+  for (const width of [320, 360, 390, 430, 1280]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 900 : 844 });
+    for (const [slug, heading] of legalPages) {
+      await page.goto(`${origin}/#/${slug}`, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('.legal-document #legal-title', { timeout: 15_000 });
+      const actualHeading = (await page.locator('#legal-title').innerText()).trim();
+      const metrics = await page.evaluate(() => {
+        const nav = document.querySelector('.legal-body > nav.legal-links');
+        const links = [...(nav?.querySelectorAll('a') ?? [])];
+        const bounds = nav?.getBoundingClientRect();
+        const contact = document.querySelector('.legal-footer a[href="mailto:amantlempaekae@gmail.com"]');
+        const content = document.querySelector('.legal-document');
+        return {
+          noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth
+            && !!content && content.scrollWidth <= content.clientWidth,
+          navLinksVisible: links.length === 4 && !!bounds && links.every((link) => {
+            const rect = link.getBoundingClientRect();
+            const style = getComputedStyle(link);
+            return style.display !== 'none' && style.visibility !== 'hidden'
+              && rect.width > 0 && rect.height >= 44
+              && rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
+              && link.tabIndex >= 0;
+          }),
+          currentPageMarked: links.filter((link) => link.getAttribute('aria-current') === 'page').length === 1,
+          contactVisible: !!contact && contact.getBoundingClientRect().width > 0,
+          mainLandmark: !!document.querySelector('main#legal-content'),
+        };
+      });
+      check(actualHeading === heading && metrics.noHorizontalOverflow && metrics.navLinksVisible
+        && metrics.currentPageMarked && metrics.contactVisible && metrics.mainLandmark,
+      `${heading} route is readable and accessible at ${width}px`);
+    }
+  }
+
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.home-screen nav.legal-links');
+  await page.getByRole('link', { name: 'Terms & Conditions', exact: true }).click();
+  await page.waitForFunction(() => location.hash === '#/terms');
+  await page.locator('.legal-body nav').getByRole('link', { name: 'Privacy Policy', exact: true }).click();
+  await page.waitForFunction(() => location.hash === '#/privacy');
+  await page.goBack();
+  await page.waitForFunction(() => location.hash === '#/terms');
+  await page.goBack();
+  await page.waitForSelector('.home-screen');
+  await page.goForward();
+  await page.waitForFunction(() => location.hash === '#/terms');
+  await page.goForward();
+  await page.waitForFunction(() => location.hash === '#/privacy');
+  check(true, 'legal routes support direct navigation and browser back/forward history');
+  await page.goto(`${origin}/#/acceptable-use`, { waitUntil: 'domcontentloaded' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#legal-title');
+  check((await page.locator('#legal-title').innerText()).trim() === 'Acceptable Use Policy',
+    'a legal hash route loads directly again after refresh');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.workspace-card');
+
   // Word still opens inside the existing shell and keeps its own local document storage.
   await page.locator('.workspace-card').nth(0).click();
   await page.waitForSelector('.tiptap', { timeout: 20_000 });
   check(page.url().endsWith('#/word'), 'Word opens at the unified Word route');
+  await page.locator('.workspace-bar .legal-menu summary').click();
+  check(await page.locator('.workspace-bar .legal-menu nav a').count() === 4,
+    'the workspace header exposes all four legal links');
+  await page.locator('.workspace-bar .legal-menu nav').getByRole('link', { name: 'AI & Data Notice', exact: true }).click();
+  await page.waitForSelector('.legal-document #legal-title');
+  await page.goBack();
+  await page.waitForSelector('.tiptap', { timeout: 20_000 });
+  await page.locator('.logo-btn:visible, .rb-logo-btn:visible').first().click();
+  await page.locator('dialog.about[open]').waitFor();
+  check(await page.locator('dialog.about nav.legal-links a').count() === 4,
+    'the Word About dialog exposes all four legal links');
+  await page.locator('dialog.about nav.legal-links').getByRole('link', { name: 'Privacy Policy', exact: true }).click();
+  await page.waitForSelector('.legal-document #legal-title');
+  await page.goBack();
+  await page.waitForSelector('.tiptap', { timeout: 20_000 });
   await page.locator('.tiptap').click();
   await page.keyboard.type('Word workspace regression');
   await waitFor(() => (localStorage.getItem('edentext-doc') ?? '').includes('Word workspace regression'), null, 10_000);

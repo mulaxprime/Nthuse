@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../i18n/i18n.svelte';
   import { embedded } from '../embed/mode';
+  import LegalLinks from './LegalLinks.svelte';
   const REPO_URL = embedded
     ? 'https://github.com/stffnb/edentext'
     : 'https://github.com/mulaxprime/Nthuse';
@@ -63,6 +64,10 @@
       </svg>
       <span>{t().about.viewOnGitHub}</span>
     </a>
+
+    {#if !embedded}
+      <LegalLinks />
+    {/if}
 
     <a class="licenses" href="licenses.txt" target="_blank" rel="noopener">{t().about.licenses}</a>
   </div>
@@ -181,6 +186,15 @@
     font-size: 0.75rem;
     color: var(--color-text-muted);
   }
+
+  :global(.about .legal-links) { gap: 0 2px; }
+  :global(.about .legal-links a) {
+    min-height: 44px;
+    padding: 5px 7px;
+    color: var(--color-primary, var(--color-text));
+    font-size: 0.78rem;
+  }
+
   .licenses:hover {
     color: var(--color-text);
   }

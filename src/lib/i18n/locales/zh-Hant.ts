@@ -31,7 +31,7 @@ const zhHant: Messages = {
   settings: {
     title: '設定',
     documents: '自動儲存',
-    autosaveHint: '文件會在您書寫時儲存在此瀏覽器中，因此重新載入或當機都不會遺失內容。文件絕不會離開您的電腦。',
+    autosaveHint: '自動儲存成功時，文件會儲存在此瀏覽器中。瀏覽器儲存資料可能遭到清除或無法使用。使用 AI 時，所選內容可能會傳送到您設定的端點。',
     sections: { general: '一般', editing: '編輯', view: '檢視', review: '校閱', ai: 'AI', privacy: '隱私' },
     languageHint: '選單、對話方塊和訊息',
     dateFormat: '日期和時間格式',

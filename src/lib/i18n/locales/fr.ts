@@ -33,7 +33,7 @@ const fr: Messages = {
   settings: {
     title: 'Paramètres',
     documents: 'Enregistrement automatique',
-    autosaveHint: 'Le document est enregistré dans ce navigateur pendant que vous écrivez : un rechargement ou un plantage ne fait rien perdre. Il ne quitte jamais votre ordinateur.',
+    autosaveHint: 'Le document est enregistré dans ce navigateur lorsque l’enregistrement automatique réussit. Le stockage du navigateur peut être effacé ou indisponible. Si vous utilisez l’IA, le contexte sélectionné peut être envoyé au point de terminaison que vous configurez.',
     sections: { general: 'Général', editing: 'Édition', view: 'Affichage', review: 'Révision', ai: 'IA', privacy: 'Confidentialité' },
     languageHint: 'Menus, boîtes de dialogue et messages',
     dateFormat: 'Format de date et d’heure',

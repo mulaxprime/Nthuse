@@ -30,7 +30,7 @@ const en = {
   settings: {
     title: 'Settings',
     documents: 'Autosave',
-    autosaveHint: 'Your document is saved in this browser while you write, so a reload or a crash loses nothing. It never leaves your computer.',
+    autosaveHint: 'Your document is saved in this browser when automatic saving succeeds. Browser storage may be cleared or unavailable. If you use AI, selected context may be sent to the endpoint you configure.',
     sections: { general: 'General', editing: 'Editing', view: 'View', review: 'Review', ai: 'AI', privacy: 'Privacy' },
     languageHint: 'Menus, dialogs and messages',
     dateFormat: 'Date and time format',

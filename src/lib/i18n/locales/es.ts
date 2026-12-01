@@ -29,7 +29,7 @@ const es: Messages = {
   settings: {
     title: 'Configuración',
     documents: 'Autoguardado',
-    autosaveHint: 'El documento se guarda en este navegador mientras escribe, así que no se pierde nada si la página se recarga o el navegador se cierra inesperadamente. Nunca sale de su equipo.',
+    autosaveHint: 'El documento se guarda en este navegador cuando el guardado automático se realiza correctamente. El almacenamiento del navegador puede borrarse o no estar disponible. Si usa la IA, el contexto seleccionado puede enviarse al punto de acceso que configure.',
     sections: { general: 'General', editing: 'Edición', view: 'Vista', review: 'Revisión', ai: 'IA', privacy: 'Privacidad' },
     languageHint: 'Menús, cuadros de diálogo y mensajes',
     dateFormat: 'Formato de fecha y hora',

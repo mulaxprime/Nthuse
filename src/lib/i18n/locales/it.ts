@@ -29,7 +29,7 @@ const it: Messages = {
   settings: {
     title: 'Impostazioni',
     documents: 'Salvataggio automatico',
-    autosaveHint: 'Mentre scrivi, il documento viene salvato in questo browser: un ricaricamento o un arresto anomalo non fa perdere nulla. Il documento non lascia mai il computer.',
+    autosaveHint: 'Il documento viene salvato in questo browser quando il salvataggio automatico riesce. I dati del browser possono essere cancellati o non essere disponibili. Se usi l’IA, il contesto selezionato può essere inviato all’endpoint configurato.',
     sections: { general: 'Generale', editing: 'Modifica', view: 'Visualizza', review: 'Revisione', ai: 'IA', privacy: 'Privacy' },
     languageHint: 'Menu, finestre di dialogo e messaggi',
     dateFormat: 'Formato di data e ora',
