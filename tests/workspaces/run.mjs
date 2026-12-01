@@ -217,6 +217,57 @@ try {
   check(await page.evaluate(() => localStorage.getItem('nthuse-spreadsheet-workbooks-v1') === null
     && localStorage.getItem('nthuse-database-projects-v1') === null), 'Word storage remains separate from Spreadsheet and Database');
 
+  await page.locator('.qa-btn[aria-label="Settings"]').click();
+  await page.locator('dialog[open] .nav-item').first().waitFor();
+  const expectedSettingsSections = ['General', 'Editing', 'View', 'Review', 'AI', 'Privacy'];
+  const availableSettingsSections = await page.locator('dialog[open] .nav-item span').allTextContents();
+  check(availableSettingsSections.join('|') === expectedSettingsSections.join('|'),
+    `Word Settings exposes all six sections (${availableSettingsSections.join(', ')})`);
+  const inspectSettingsNavigation = () => page.locator('dialog[open] nav').evaluate((nav) => {
+    const bounds = nav.getBoundingClientRect();
+    const items = [...nav.querySelectorAll('.nav-item')];
+    return {
+      noHorizontalOverflow: nav.scrollWidth <= nav.clientWidth,
+      touchTargetsFit: items.length === 6 && items.every((item) => item.getBoundingClientRect().height >= 44),
+      allVisibleWithinBounds: items.length === 6 && items.every((item) => {
+        const rect = item.getBoundingClientRect();
+        const style = getComputedStyle(item);
+        return style.display !== 'none' && style.visibility !== 'hidden'
+          && rect.width > 0 && rect.height > 0
+          && rect.left >= bounds.left && rect.right <= bounds.right
+          && rect.top >= bounds.top && rect.bottom <= bounds.bottom;
+      }),
+    };
+  });
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const navigationMetrics = await inspectSettingsNavigation();
+    check(navigationMetrics.noHorizontalOverflow && navigationMetrics.touchTargetsFit
+      && navigationMetrics.allVisibleWithinBounds,
+    `Word Settings navigation fits and keeps all six 44px touch targets visible at ${width}px`);
+    for (let index = 0; index < expectedSettingsSections.length; index += 1) {
+      await page.locator('dialog[open] .nav-item').nth(index).click();
+      await waitFor((section) => document.querySelector('dialog[open] .pane h3')?.textContent?.trim() === section,
+        expectedSettingsSections[index]);
+      const heading = await page.locator('dialog[open] .pane h3').innerText();
+      const navStillVisible = (await inspectSettingsNavigation()).allVisibleWithinBounds;
+      check(heading === expectedSettingsSections[index] && navStillVisible,
+        `Word Settings ${expectedSettingsSections[index]} heading and navigation visibility hold at ${width}px`);
+    }
+  }
+  await page.locator('dialog[open] .nav-item').nth(4).click();
+  await waitFor(() => document.querySelector('dialog[open] .pane h3')?.textContent?.trim() === 'AI', null);
+  const settingsContentScrolls = await page.locator('dialog[open] .scroll').evaluate((scroll) => {
+    const before = scroll.scrollTop;
+    scroll.scrollTop = scroll.scrollHeight;
+    const moved = scroll.scrollTop > before;
+    scroll.scrollTop = before;
+    return moved;
+  });
+  check(settingsContentScrolls, 'Word Settings content remains vertically scrollable at phone width');
+  await page.locator('dialog[open] .close').click();
+  await page.setViewportSize({ width: 1280, height: 900 });
+
   // Spreadsheet autosave is separate from the explicit Save confirmation.
   await page.goto(`${origin}/#/spreadsheet`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.fortune-container', { timeout: 30_000 });

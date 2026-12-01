@@ -446,6 +446,7 @@
   .pane {
     flex: 1;
     min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
   }
@@ -582,9 +583,18 @@
   /* A phone: the side bar becomes a row of tabs above the pane. */
   @media (max-width: 600px) {
     .shell { flex-direction: column; }
-    nav { width: auto; flex-direction: row; overflow-x: auto; padding: 10px; margin-right: 48px; border-right: 0; border-bottom: 1px solid var(--w-border); }
+    nav {
+      display: grid;
+      width: auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 10px;
+      margin-right: 48px;
+      border-right: 0;
+      border-bottom: 1px solid var(--w-border);
+    }
     h2 { display: none; }
-    .nav-item { flex: none; }
+    .nav-item { min-width: 0; min-height: 44px; padding: 6px 8px; gap: 6px; }
+    .nav-item span { min-width: 0; overflow-wrap: anywhere; }
     .scroll { padding: 0 16px 20px; }
     h3 { margin: 0 16px; padding-top: 14px; }
     .segmented { grid-template-columns: repeat(2, 1fr); }
