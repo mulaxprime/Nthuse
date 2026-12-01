@@ -941,38 +941,79 @@
     if (!reportReady) return;
     try {
       const { jsPDF } = await import('jspdf');
-      const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
-      const margin = 40;
-      const width = pdf.internal.pageSize.getWidth() - margin * 2;
-      let y = 48;
-      pdf.setFontSize(17);
-      pdf.text(reportTitle || 'Database report', margin, y);
-      y += 20;
-      pdf.setFontSize(9);
-      pdf.text(`${project.name} · ${reportResult.rows.length} records · ${new Date().toLocaleDateString()}`, margin, y);
-      y += 20;
-      const groupIndex = reportResult.columns.indexOf(reportGroupColumn);
-      const totalIndex = reportResult.columns.indexOf(reportTotalColumn);
-      for (const [groupName, rows] of reportGroups) {
-        if (groupIndex >= 0) {
-          if (y > 770) { pdf.addPage(); y = 48; }
-          pdf.setFontSize(11);
-          pdf.text(`${reportResult.columns[groupIndex]}: ${groupName}`, margin, y);
-          y += 15;
-        }
-        pdf.setFontSize(8);
-        const header = reportResult.columns.join('   |   ');
-        for (const line of pdf.splitTextToSize(header, width)) { pdf.text(line, margin, y); y += 11; }
-        for (const row of rows) {
-          if (y > 790) { pdf.addPage(); y = 48; }
-          const line = row.map((value) => displayValue(value)).join('   |   ');
-          for (const wrapped of pdf.splitTextToSize(line, width)) { pdf.text(wrapped, margin, y); y += 10; }
-        }
-        if (totalIndex >= 0) {
-          const total = rows.reduce((sum, row) => sum + (Number(row[totalIndex]) || 0), 0);
-          pdf.text(`Total ${reportResult.columns[totalIndex]}: ${total}`, margin, y + 5);
-          y += 18;
-        }
+      const report = document.querySelector<HTMLElement>('.print-report');
+      if (!report) throw new Error('The report preview is not available for PDF export.');
+      const columnLabel = (column: string) => {
+        const separator = column.indexOf('.');
+        return separator < 0 ? column : column.slice(separator + 1);
+      };
+      const clone = report.cloneNode(true) as HTMLElement;
+      const headings = clone.querySelectorAll('thead th');
+      headings.forEach((heading, index) => {
+        const column = reportResult.columns[index % reportResult.columns.length];
+        if (column) heading.textContent = columnLabel(column);
+      });
+      for (const heading of clone.querySelectorAll('.report-group h4')) {
+        const text = heading.textContent ?? '';
+        const separator = text.indexOf(':');
+        if (separator >= 0) heading.textContent = `${columnLabel(reportGroupColumn)}${text.slice(separator)}`;
+      }
+      for (const total of clone.querySelectorAll('.report-total')) {
+        const text = total.textContent ?? '';
+        const separator = text.indexOf(':');
+        if (separator >= 0) total.textContent = `Group total · ${columnLabel(reportTotalColumn)}${text.slice(separator)}`;
+      }
+
+      const wide = reportResult.columns.length > 5;
+      const pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: wide ? 'landscape' : 'portrait' });
+      const margin = 32;
+      const contentWidth = pdf.internal.pageSize.getWidth() - margin * 2;
+      const contentWidthPx = Math.floor(contentWidth);
+      const stage = document.createElement('div');
+      Object.assign(stage.style, {
+        position: 'fixed',
+        left: '-100000px',
+        top: '0',
+        width: `${contentWidthPx}px`,
+        background: '#fff',
+      });
+      Object.assign(clone.style, { boxSizing: 'border-box', width: '100%', maxWidth: 'none', margin: '0' });
+      clone.querySelectorAll('.table-scroll').forEach((container) => {
+        Object.assign((container as HTMLElement).style, { maxWidth: 'none', overflow: 'visible' });
+      });
+      clone.querySelectorAll('.record-table').forEach((table) => {
+        Object.assign((table as HTMLTableElement).style, {
+          width: '100%',
+          minWidth: '0',
+          tableLayout: 'fixed',
+          borderCollapse: 'collapse',
+        });
+      });
+      clone.querySelectorAll('th, td').forEach((cell) => {
+        Object.assign((cell as HTMLElement).style, {
+          minWidth: '0',
+          padding: wide ? '4px' : '6px',
+          whiteSpace: 'normal',
+          overflowWrap: 'anywhere',
+          border: '1px solid #cbd2d5',
+          fontSize: wide ? '10px' : '12px',
+        });
+      });
+      clone.querySelectorAll('tr').forEach((row) => {
+        (row as HTMLElement).style.breakInside = 'avoid';
+      });
+      stage.append(clone);
+      document.body.append(stage);
+      try {
+        await pdf.html(clone, {
+          margin,
+          width: contentWidth,
+          windowWidth: contentWidthPx,
+          autoPaging: 'text',
+          html2canvas: { backgroundColor: '#fff', logging: false, scale: 1 },
+        });
+      } finally {
+        stage.remove();
       }
       pdf.save(`${(reportTitle || 'Nthuse report').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '')}.pdf`);
       message = 'Report PDF exported.';

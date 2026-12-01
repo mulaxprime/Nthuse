@@ -1,6 +1,7 @@
 // End-to-end check for the single-site workspaces, persistence, imports, mobile controls and offline routes.
 import * as playwright from 'playwright-core';
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { ROOT, previewServer } from '../browser.mjs';
 
@@ -496,12 +497,46 @@ try {
   await page.getByRole('button', { name: 'Save report design', exact: true }).click();
   await page.getByLabel('Open saved report').selectOption({ label: 'Course enrolment report' });
   check((await page.locator('.print-report').innerText()).includes('Computer Studies'), 'Database saves and reopens its grouped report design');
+  await page.setViewportSize({ width: 390, height: 844 });
   const reportDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export PDF', exact: true }).click();
-  check((await (await reportDownload).suggestedFilename()).endsWith('.pdf'), 'Database exports the report as a PDF file');
+  const reportPdf = await reportDownload;
+  const reportPdfBytes = await readFile(await reportPdf.path());
+  const reportPdfSource = reportPdfBytes.toString('latin1');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  check(reportPdf.suggestedFilename().endsWith('.pdf'), 'Database report export uses a PDF filename');
+  const pdfPageCount = (reportPdfSource.match(/\/Type\s*\/Page\b/g) ?? []).length;
+  check(reportPdfSource.startsWith('%PDF-') && pdfPageCount > 0 && reportPdfBytes.length > 10_000,
+    `Database exports a rendered A4 report PDF (${pdfPageCount} pages, ${reportPdfBytes.length} bytes)`);
   await page.evaluate(() => { window.__nthusePrintCalled = false; window.print = () => { window.__nthusePrintCalled = true; }; });
   await page.getByRole('button', { name: 'Print', exact: true }).click();
   check(await page.evaluate(() => window.__nthusePrintCalled), 'Database report opens the browser print/PDF flow');
+
+  const longReportCsv = `Entry,Description\n${Array.from({ length: 100 }, (_, index) => `${index + 1},Long report row ${index + 1}`).join('\n')}`;
+  await page.getByRole('button', { name: 'External Data', exact: true }).click();
+  await page.locator('input[aria-label="Import CSV file"]').setInputFiles({
+    name: 'LongReport.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(longReportCsv),
+  });
+  await page.waitForFunction(() => document.querySelector('.database-message')?.textContent?.includes('100 records imported from LongReport.csv'));
+  await waitFor(() => document.querySelector('[data-testid="database-auto-state"]')?.textContent === 'Changes stored automatically', null, 10_000);
+  await page.getByRole('button', { name: 'Reports', exact: true }).click();
+  await page.getByLabel('Report source query').selectOption({ label: 'Use a table' });
+  await page.getByLabel('Report source table').selectOption({ label: 'LongReport' });
+  await page.getByLabel('Group report by').selectOption({ label: 'No grouping' });
+  await page.getByLabel('Sort report by').selectOption({ label: 'Source order' });
+  await page.getByLabel('Report total field').selectOption({ label: 'No total' });
+  await page.getByRole('button', { name: 'Preview report', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('.report-save-row span')?.textContent?.includes('100 SQLite rows in preview'));
+  const longReportDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export PDF', exact: true }).click();
+  const longReportPdf = await longReportDownload;
+  const longReportPdfBytes = await readFile(await longReportPdf.path());
+  const longReportPdfSource = longReportPdfBytes.toString('latin1');
+  const longReportPageCount = (longReportPdfSource.match(/\/Type\s*\/Page\b/g) ?? []).length;
+  check(longReportPdfSource.startsWith('%PDF-') && longReportPageCount > 1,
+    `Database long reports automatically continue across A4 pages (${longReportPageCount} pages)`);
 
   await page.getByRole('button', { name: 'Tables', exact: true }).click();
   await page.getByRole('button', { name: 'File', exact: true }).click();
