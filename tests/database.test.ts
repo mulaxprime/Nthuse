@@ -87,6 +87,47 @@ describe('Nthuse Database workspace model', () => {
     expect(students.records).toHaveLength(3);
   });
 
+  it('trims whitespace from parameterized query filters', async () => {
+    let project = createTable(createSampleProject(), 'Items');
+    const tableId = project.tables.at(-1)!.id;
+    project = addField(project, tableId, { name: 'Item_Name', type: 'short-text' });
+    project = addField(project, tableId, { name: 'Category', type: 'short-text' });
+    const table = project.tables.find((item) => item.id === tableId)!;
+    const itemName = table.fields.find((field) => field.name === 'Item_Name')!;
+    const category = table.fields.find((field) => field.name === 'Category')!;
+    project = addRecord(project, tableId, { [itemName.id]: 'Pen', [category.id]: 'Desk supplies' });
+    project = addRecord(project, tableId, { [itemName.id]: 'Pencil', [category.id]: 'Desk supplies' });
+    project = addRecord(project, tableId, { [itemName.id]: 'Paper', [category.id]: 'Paper product' });
+
+    const database = await NthuseSqliteDatabase.create();
+    try {
+      persistProjectInSqlite(database, project);
+      const query = (value: string) => {
+        const plan = buildQueryPlan(project, {
+          tableId,
+          fieldIds: [itemName.id],
+          criteria: [{ fieldId: category.id, operator: 'equals', value }],
+          join: 'and',
+          sortFieldId: '',
+          sortDirection: 'ascending',
+        });
+        return {
+          values: plan.values,
+          rows: database.query(plan.sql, plan.values).map((row) => row[`Items.${itemName.name}`]),
+        };
+      };
+
+      const exact = query('Desk supplies');
+      const trailingSpace = query('Desk supplies ');
+      expect(exact.values).toEqual(['Desk supplies']);
+      expect(trailingSpace.values).toEqual(['Desk supplies']);
+      expect(exact.rows).toEqual(['Pen', 'Pencil']);
+      expect(trailingSpace.rows).toEqual(exact.rows);
+    } finally {
+      database.close();
+    }
+  });
+
   it('supports one-to-one relationships and enforces their unique side', () => {
     const project = createSampleProject();
     const students = project.tables.find((table) => table.name === 'Students')!;

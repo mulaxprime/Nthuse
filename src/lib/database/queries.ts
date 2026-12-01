@@ -85,13 +85,14 @@ export function buildQueryPlan(project: DatabaseProject, definition: QueryDefini
       conditions.push(`(${column} IS NULL OR ${column} = '')`);
       continue;
     }
-    if (!criterion.value.trim()) continue;
+    const value = criterion.value.trim();
+    if (!value) continue;
     switch (criterion.operator) {
-      case 'equals': conditions.push(`${column} = ?`); values.push(criterion.value); break;
-      case 'not-equal': conditions.push(`${column} <> ?`); values.push(criterion.value); break;
-      case 'contains': conditions.push(`${column} LIKE ?`); values.push(`%${criterion.value}%`); break;
-      case 'greater-than': conditions.push(`${column} > ?`); values.push(Number(criterion.value)); break;
-      case 'less-than': conditions.push(`${column} < ?`); values.push(Number(criterion.value)); break;
+      case 'equals': conditions.push(`${column} = ?`); values.push(value); break;
+      case 'not-equal': conditions.push(`${column} <> ?`); values.push(value); break;
+      case 'contains': conditions.push(`${column} LIKE ?`); values.push(`%${value}%`); break;
+      case 'greater-than': conditions.push(`${column} > ?`); values.push(Number(value)); break;
+      case 'less-than': conditions.push(`${column} < ?`); values.push(Number(value)); break;
     }
   }
 
