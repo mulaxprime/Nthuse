@@ -83,3 +83,36 @@
   .file-actions button { flex: 1; }
   .save-details { min-width: 0; }
 }
+
+/* ── Spreadsheet context menu — mobile ──────────────────────────────────────
+   On narrow phones FortuneSheet positions .fortune-context-menu with absolute
+   left/top coordinates that can land at the left edge and occupy half the
+   screen. Override only inside .fortune-workbook so the Word and Database
+   menus are unaffected. Use fixed + translate to centre in the viewport and
+   override the inline style values FortuneSheet writes.                       */
+@media (max-width: 600px) {
+  .fortune-workbook .fortune-context-menu {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    max-width: min(88vw, 300px) !important;
+    max-height: min(80dvh, 480px) !important;
+    overflow-y: auto !important;
+    font-size: 14px;
+  }
+}
+
+/* ── Fill handle — enlarged touch target ────────────────────────────────────
+   The visible handle is 6×6 px, too small for a fingertip. A ::before
+   pseudo-element expands the interactive area without changing the appearance.
+   pointer-events: none on the handle's children keeps the fill-handle drag
+   listeners working as before.                                                */
+@media (hover: none) and (pointer: coarse) {
+  .fortune-workbook .luckysheet-cs-fillhandle::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    pointer-events: auto;
+  }
+}

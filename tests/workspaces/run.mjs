@@ -474,62 +474,72 @@ try {
   await page.mouse.click(fillCanvasRect.x + 80, fillCanvasRect.y + 30);
   await page.keyboard.press('ArrowDown');
   await waitFor(() => document.querySelector('#luckysheet-functionbox-cell')?.textContent?.trim() === '=A1+1', null);
-  const fillResult = await page.evaluate(() => {
-    Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 1 });
+  const fillContextMenuPrevented = await page.evaluate(() => {
     const fillHandle = document.querySelector('.luckysheet-cs-fillhandle');
-    const selection = fillHandle?.parentElement;
-    if (!(fillHandle instanceof HTMLElement) || !selection) throw new Error('FortuneSheet fill handle is not visible');
-
+    if (!(fillHandle instanceof HTMLElement)) throw new Error('FortuneSheet fill handle is not visible');
     const handleRect = fillHandle.getBoundingClientRect();
-    const selectionRect = selection.getBoundingClientRect();
-    const startX = handleRect.left + handleRect.width / 2;
-    const startY = handleRect.top + handleRect.height / 2;
-    const endY = startY + selectionRect.height * 1.5;
     const menuEvent = new MouseEvent('contextmenu', {
       bubbles: true,
       cancelable: true,
-      clientX: startX,
-      clientY: startY,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
     });
     fillHandle.dispatchEvent(menuEvent);
-
-    const touch = (y) => new Touch({
-      identifier: 17,
-      target: fillHandle,
-      clientX: startX,
-      clientY: y,
-      screenX: startX,
-      screenY: y,
-    });
-    const start = touch(startY);
-    fillHandle.dispatchEvent(new TouchEvent('touchstart', {
-      bubbles: true,
-      cancelable: true,
-      touches: [start],
-      changedTouches: [start],
-    }));
-    const move = touch(endY);
-    document.dispatchEvent(new TouchEvent('touchmove', {
-      bubbles: true,
-      cancelable: true,
-      touches: [move],
-      changedTouches: [move],
-    }));
-    document.dispatchEvent(new TouchEvent('touchend', {
-      bubbles: true,
-      cancelable: true,
-      touches: [],
-      changedTouches: [move],
-    }));
     return menuEvent.defaultPrevented;
   });
-  check(fillResult, 'Spreadsheet blocks a fill-handle context menu without suppressing sheet menus generally');
-  await waitFor(({ expectedName }) => {
-    const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
-    const workbook = records.find((item) => item.name === expectedName);
-    const filledCell = workbook?.sheets?.[0]?.celldata?.find((cell) => cell.r === 2 && cell.c === 0);
-    return filledCell?.v?.f === '=A2+1';
-  }, { expectedName: workbookName });
+  check(fillContextMenuPrevented, 'Spreadsheet blocks a fill-handle context menu without suppressing sheet menus generally');
+
+  const desktopFillHandleTarget = await page.locator('.luckysheet-cs-fillhandle').evaluate((handle) => {
+    const style = getComputedStyle(handle, '::before');
+    return style.content !== 'none' && style.position === 'absolute' && style.pointerEvents === 'auto';
+  });
+  check(!desktopFillHandleTarget, 'Desktop pointer keeps the original fill-handle mouse target');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const touchSession = await page.context().newCDPSession(page);
+  await touchSession.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  try {
+    check(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches),
+      'Touch emulation activates the mobile fill-handle target');
+    const touchTarget = await page.evaluate(() => {
+      const handle = document.querySelector('.luckysheet-cs-fillhandle');
+      if (!(handle instanceof HTMLElement)) return null;
+      const rect = handle.getBoundingClientRect();
+      const x = rect.left + 11;
+      const y = rect.top + 11;
+      return {
+        x,
+        y,
+        outsideVisibleHandle: x > rect.right && y > rect.bottom,
+        hitsHandle: document.elementFromPoint(x, y) === handle,
+      };
+    });
+    check(touchTarget?.outsideVisibleHandle === true && touchTarget.hitsHandle,
+      'Expanded fill-handle touch area remains hittable outside the visible handle despite parent overflow');
+    if (!touchTarget?.hitsHandle) throw new Error('Expanded fill-handle touch target is clipped or not hittable');
+    const touchStartY = touchTarget.y;
+    const selectionHeight = await page.locator('.luckysheet-cs-fillhandle').evaluate((handle) =>
+      handle.parentElement?.getBoundingClientRect().height ?? 0);
+    await touchSession.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: touchTarget.x, y: touchStartY, id: 17, radiusX: 6, radiusY: 6, force: 1 }],
+    });
+    await touchSession.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: touchTarget.x, y: touchStartY + selectionHeight * 1.5, id: 17, radiusX: 6, radiusY: 6, force: 1 }],
+    });
+    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await waitFor(({ expectedName }) => {
+      const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+      const workbook = records.find((item) => item.name === expectedName);
+      const filledCell = workbook?.sheets?.[0]?.celldata?.find((cell) => cell.r === 2 && cell.c === 0);
+      return filledCell?.v?.f === '=A2+1';
+    }, { expectedName: workbookName });
+    check(true, 'A real touchscreen drag from the expanded fill-handle target autofills a formula');
+  } finally {
+    await touchSession.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await touchSession.detach();
+  }
   const filledFormula = await page.evaluate((expectedName) => {
     const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
     const workbook = records.find((item) => item.name === expectedName);
@@ -655,6 +665,91 @@ try {
   await waitFor(() => window.__nthuseShareName?.endsWith('.xlsx'), null, 20_000);
   check(await page.evaluate(() => JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]').some((item) => item.name === 'quoted-import')),
     'native file sharing exports a copy and keeps the editable workbook in Nthuse storage');
+
+  // Context menu mobile layout: right-click at phone size should produce a centred fixed menu.
+  for (const phoneWidth of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width: phoneWidth, height: 844 });
+    const canvas = page.locator('.fortune-sheet-canvas').last();
+    const canvasBox = await canvas.boundingBox();
+    if (!canvasBox) throw new Error(`FortuneSheet canvas not visible at ${phoneWidth}px`);
+    await page.mouse.click(canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2, { button: 'right' });
+    await page.waitForSelector('.fortune-context-menu', { timeout: 5_000 });
+    const menuLayout = await page.locator('.fortune-context-menu').evaluate((menu, vw) => {
+      const rect = menu.getBoundingClientRect();
+      const style = getComputedStyle(menu);
+      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      return {
+        position: style.position,
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        viewportWidth: vw,
+        viewportTop,
+        viewportHeight,
+        fitsViewport: rect.left >= 0 && rect.right <= vw + 1,
+        fitsVertically: rect.top >= viewportTop - 1 && rect.bottom <= viewportTop + viewportHeight + 1,
+        centredX: Math.abs((rect.left + rect.right) / 2 - vw / 2) < 1,
+        centredY: Math.abs((rect.top + rect.bottom) / 2 - (viewportTop + viewportHeight / 2)) < 1,
+        fixedContainingBlockAncestors: (() => {
+          const ancestors = [];
+          for (let ancestor = menu.parentElement; ancestor; ancestor = ancestor.parentElement) {
+            const ancestorStyle = getComputedStyle(ancestor);
+            const values = {
+              transform: ancestorStyle.transform,
+              perspective: ancestorStyle.perspective,
+              filter: ancestorStyle.filter,
+              backdropFilter: ancestorStyle.backdropFilter,
+              contain: ancestorStyle.contain,
+              contentVisibility: ancestorStyle.contentVisibility,
+              willChange: ancestorStyle.willChange,
+            };
+            if (values.transform !== 'none' || values.perspective !== 'none'
+              || values.filter !== 'none' || values.backdropFilter !== 'none'
+              || values.contain !== 'none' || values.contentVisibility === 'auto'
+              || /(?:transform|perspective|filter|backdrop-filter|contain)/.test(values.willChange)) {
+              ancestors.push({ className: ancestor.className, ...values });
+            }
+          }
+          return ancestors;
+        })(),
+      };
+    }, phoneWidth);
+    check(menuLayout.fitsViewport,
+      `Spreadsheet context menu stays within the viewport at ${phoneWidth}px (left=${menuLayout.left.toFixed(0)}, right=${menuLayout.right.toFixed(0)})`);
+    check(menuLayout.position === 'fixed' && menuLayout.centredX && menuLayout.centredY,
+      `Spreadsheet context menu is centred in the viewport at ${phoneWidth}px`);
+    check(menuLayout.fitsVertically && menuLayout.fixedContainingBlockAncestors.length === 0,
+      `Spreadsheet context menu fits vertically and has no fixed-position containing-block ancestor at ${phoneWidth}px`);
+    // The menu's sheet backdrop handles outside clicks.
+    await page.locator('.fortune-popover-backdrop').click({ position: { x: 1, y: 1 }, force: true });
+    await page.waitForFunction(() => !document.querySelector('.fortune-context-menu'), { timeout: 2_000 });
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: 'Border: Dropdown' }).click();
+  await page.getByText('All borders', { exact: true }).waitFor({ state: 'visible', timeout: 5_000 });
+  const borderMenuUnaffected = await page.evaluate(() => {
+    const option = [...document.querySelectorAll('.fortune-toolbar-menu-line')]
+      .find((item) => item.textContent?.trim() === 'All borders');
+    const popup = option?.closest('.fortune-toolbar-combo-popup');
+    const rect = option?.getBoundingClientRect();
+    return !!option && !!popup && !!rect
+      && !option.closest('.fortune-context-menu')
+      && document.querySelectorAll('.fortune-context-menu').length === 0
+      && getComputedStyle(popup).position === 'absolute'
+      && getComputedStyle(popup).maxWidth !== '300px'
+      && rect.left >= 0 && rect.right <= window.innerWidth;
+  });
+  check(borderMenuUnaffected, 'Mobile Border dropdown opens outside the large context-menu selector and fits the viewport');
+  if (!borderMenuUnaffected) throw new Error('Mobile Border dropdown is clipped or affected by context-menu CSS');
+  await page.getByText('All borders', { exact: true }).click();
+  await page.getByText('All borders', { exact: true }).waitFor({ state: 'hidden', timeout: 5_000 });
+  check(true, 'Mobile Border dropdown remains usable and accepts a selection');
 
   // The local database model and workspace operate independently from Word and Spreadsheet.
   await page.goto(`${origin}/#/database`, { waitUntil: 'domcontentloaded' });
