@@ -11,6 +11,7 @@ import {
 } from '@corbe30/fortune-excel';
 import type { IFileType } from '@corbe30/fortune-excel/dist/common/ICommon';
 import { installFillHandleTouchSupport } from './touchFillHandle';
+import { installCellSelectTouchSupport } from './touchCellSelect';
 import { registerBackupFlusher } from '../backup/registry';
 import '@fortune-sheet/react/dist/index.css';
 import './workbookWorkspace.css';
@@ -97,7 +98,12 @@ function WorkbookWorkspace() {
   useEffect(() => {
     const container = workbookContainerRef.current;
     if (!container) return;
-    return installFillHandleTouchSupport(container, () => sheetRef.current);
+    const uninstallFill = installFillHandleTouchSupport(container, () => sheetRef.current);
+    const uninstallCellSelect = installCellSelectTouchSupport(container);
+    return () => {
+      uninstallFill();
+      uninstallCellSelect();
+    };
   }, []);
 
   const markPendingSave = useCallback(() => {
