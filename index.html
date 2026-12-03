@@ -1,25 +1,52 @@
+
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Nthuse — BGCSE Computer Studies Practice in Botswana</title>
+
     <meta
       name="description"
-      content="Nthuse gives students browser-based Word, Spreadsheet and Database workspaces. Workspaces use browser storage, which can be cleared or unavailable; optional AI sends selected context to the endpoint you choose."
+      content="Nthuse helps Botswana students practise BGCSE Computer Studies with mobile-friendly Word, Spreadsheet and Database workspaces when computers are unavailable."
     />
+
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Nthuse — Student workspaces" />
+    <meta
+      property="og:title"
+      content="Nthuse — BGCSE Computer Studies Practice in Botswana"
+    />
     <meta
       property="og:description"
-      content="Choose Word, Spreadsheet or Database for Computer Studies practical work. Workspaces use browser storage, which can be cleared or unavailable; optional AI sends selected context to the endpoint you choose."
+      content="Practise BGCSE Computer Studies with Nthuse, a mobile-friendly platform bringing Word, Spreadsheet and Database workspaces together for Botswana students."
     />
+
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Nthuse — BGCSE Computer Studies Practice in Botswana"
+    />
+    <meta
+      name="twitter:description"
+      content="A mobile-friendly learning platform helping Botswana students practise Computer Studies using Word, Spreadsheet and Database workspaces."
+    />
+
     <link rel="icon" type="image/svg+xml" href="/nthuse-icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="/nthuse-icon-180.png" />
-    <meta name="theme-color" content="#e6e9eb" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#2f2f31" media="(prefers-color-scheme: dark)" />
+
+    <meta
+      name="theme-color"
+      content="#e6e9eb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#2f2f31"
+      media="(prefers-color-scheme: dark)"
+    />
+
     <!-- The saved theme's background and a hidden intro from the first paint, before the
          app's module loads; colours match --color-bg in src/styles/global.css. -->
     <script>
@@ -30,6 +57,7 @@
       } catch {}
       document.documentElement.classList.add('js');
     </script>
+
     <style>
       html[data-theme='light'] { background: #e6e9eb; }
       html[data-theme='dark'] { background: #2f2f31; }
@@ -37,18 +65,40 @@
       html.js #static-intro { display: none; }
     </style>
   </head>
+
   <body>
     <div id="app">
       <!-- Static copy for crawlers and noscript; removed in main.ts before the app mounts. -->
       <div id="static-intro">
-        <h1>Nthuse — student workspaces</h1>
+        <h1>Nthuse — BGCSE Computer Studies practice for Botswana students</h1>
+
         <p>
-          Nthuse brings Word, Spreadsheet and Database practical work together in one browser app.
-          Workspaces use browser storage, which can be cleared or unavailable. Export important work. Optional AI features send selected context to the endpoint you configure.
+          Nthuse is a mobile-friendly educational platform that helps students
+          in Botswana practise BGCSE Computer Studies practical skills,
+          especially when access to school computers is limited.
         </p>
-        <p><a href="https://github.com/mulaxprime/Nthuse">Source code on GitHub</a></p>
+
+        <p>
+          It brings three practical workspaces together in one browser-based
+          platform: Nthuse Word for document work, Nthuse Spreadsheet for
+          spreadsheet tasks, and Nthuse Database for database practice.
+          Students can use these workspaces on supported phones and computers
+          to practise practical skills.
+        </p>
+
+        <p>
+          Nthuse aims to make Computer Studies practice more accessible
+          beyond the school computer room.
+        </p>
+
+        <p>
+          <a href="https://github.com/mulaxprime/Nthuse">
+            Nthuse source code on GitHub
+          </a>
+        </p>
       </div>
     </div>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
