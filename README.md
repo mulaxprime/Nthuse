@@ -216,10 +216,6 @@ Review the Nthuse AI & Data Notice and the provider's own documentation before u
 
 ## Mobile access and offline use
 
-Nthuse is built as a Progressive Web App (PWA). A PWA is a website that can be installed on a supported device and opened from its
-
-## Mobile access and offline use
-
 Nthuse is a Progressive Web App (PWA). On supported browsers, it can be installed on a device and opened from the home screen.
 
 The service worker caches the application shell and main workspace assets. Some additional resources are cached only when first requested.
