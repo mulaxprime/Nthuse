@@ -217,3 +217,100 @@ Review the Nthuse AI & Data Notice and the provider's own documentation before u
 ## Mobile access and offline use
 
 Nthuse is built as a Progressive Web App (PWA). A PWA is a website that can be installed on a supported device and opened from its
+
+## Mobile access and offline use
+
+Nthuse is a Progressive Web App (PWA). On supported browsers, it can be installed on a device and opened from the home screen.
+
+The service worker caches the application shell and main workspace assets. Some additional resources are cached only when first requested.
+
+**Offline limitations:**
+- The first visit requires an internet connection.
+- Offline availability depends on previously cached resources.
+- Optional AI requests require an internet connection.
+- Clearing browser data or losing browser storage can remove saved work.
+- Browser storage and file-picker support vary by device.
+
+## Data storage and privacy
+
+Nthuse does not require a student account. Workspace projects are stored locally in the browser using storage such as localStorage and IndexedDB. It does not currently provide cloud document synchronisation.
+
+- Work is not automatically shared between devices or browser profiles.
+- Clearing site data can remove locally stored work.
+- Use Backup & Restore and keep a separate copy of important files.
+- Backup ZIP files are not encrypted.
+
+Optional AI requests send relevant content directly to the provider configured by the user. AI keys and endpoint settings are stored unencrypted in browser localStorage.
+
+Nthuse does not currently verify user age or parental authorisation. Schools, teachers and guardians should review the Privacy Notice and AI & Data Notice before students use the platform.
+
+## Technology
+
+| Area | Technology |
+|---|---|
+| Application | Svelte 5, TypeScript, Vite |
+| Word processing | TipTap and ProseMirror |
+| Spreadsheet | FortuneSheet and FortuneExcel |
+| Database | SQLite WebAssembly and IndexedDB |
+| Offline support | PWA manifest and service worker |
+| Hosting | Vercel |
+
+## Run locally
+
+Requirements: Node.js and npm.
+
+```bash
+git clone https://github.com/mulaxprime/Nthuse.git
+cd Nthuse
+npm install
+npm run dev
+```
+
+To build and preview:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Testing
+
+The repository includes several test suites:
+
+```bash
+npm run check
+npm test
+npm run test:workspaces
+npm run build
+```
+
+- `npm run check` runs Svelte and TypeScript checks.
+- `npm test` runs unit tests.
+- `npm run test:workspaces` runs integrated workspace tests.
+- `npm run build` creates the production bundle.
+
+Available tests do not guarantee compatibility with every device or browser. Test important workflows on the devices you intend to support.
+
+## Project origin and acknowledgements
+
+Nthuse Word uses **EdenText**, an open-source browser-based word processor created by Steffen Becker, as its starting foundation. Nthuse adapts and extends that work and integrates it with Nthuse Spreadsheet and Nthuse Database.
+
+Original project: https://github.com/stffnb/edentext
+
+Third-party libraries, fonts and data retain their respective licences. See `NOTICE.md`, `THIRD-PARTY-NOTICES.md` and `public/font-licenses/`.
+
+## Contributing
+
+Bug reports and reproducible issues are welcome through [GitHub Issues](https://github.com/mulaxprime/Nthuse/issues).
+
+Review the licence and notice files before redistributing or modifying the project. Preserve all applicable copyright and attribution requirements.
+
+## Licence
+
+The repository's primary licence is **GNU Affero General Public License v3.0 only (AGPL-3.0-only)**.
+
+Read [LICENSE](./LICENSE), [NOTICE.md](./NOTICE.md) and [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md) for the applicable terms.
+
+---
+
+**Nthuse — practical computing practice, beyond the computer laboratory.**
