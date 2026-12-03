@@ -92,10 +92,133 @@ describe('spreadsheet cell-select touch support', () => {
     const start = makeTouch(1, 50, 50, cell);
     const moved = makeTouch(1, 50, 80, cell); // 30 px > 10 px threshold
     container.dispatchEvent(touchEvent('touchstart', [start], [start], cell));
-    container.dispatchEvent(touchEvent('touchmove', [moved], [moved], cell));
+    const moveEvent = touchEvent('touchmove', [moved], [moved], cell);
+    container.dispatchEvent(moveEvent);
     container.dispatchEvent(touchEvent('touchend', [], [moved], cell));
 
     expect(mousedowns).not.toHaveBeenCalled();
+    expect(moveEvent.defaultPrevented).toBe(false);
+    dispose();
+    container.remove();
+  });
+
+  it('uses a held finger drag to dispatch the range-selection mouse sequence', () => {
+    vi.useFakeTimers();
+    const { container, cell, cellArea } = makeFixture();
+    const dispose = installCellSelectTouchSupport(container);
+    const events: string[] = [];
+    const onMouseMove = () => events.push('mousemove');
+    const onMouseUp = () => events.push('mouseup');
+    cellArea.addEventListener('mousedown', () => events.push('mousedown'));
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+
+    try {
+      const start = makeTouch(1, 50, 50, cell);
+      const moved = makeTouch(1, 90, 90, cell);
+      container.dispatchEvent(touchEvent('touchstart', [start], [start], cell));
+      vi.advanceTimersByTime(180);
+      const moveEvent = touchEvent('touchmove', [moved], [moved], cell);
+      container.dispatchEvent(moveEvent);
+
+      expect(moveEvent.defaultPrevented).toBe(true);
+      expect(events).toEqual(['mousedown', 'mousemove']);
+
+      container.dispatchEvent(touchEvent('touchend', [], [moved], cell));
+      expect(events).toEqual(['mousedown', 'mousemove', 'mousemove', 'mouseup']);
+    } finally {
+      dispose();
+      container.remove();
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+      vi.useRealTimers();
+    }
+  });
+
+  it('suppresses touch-generated mouse events at the context-menu origin after long-press', () => {
+    const { container, cell, cellArea } = makeFixture();
+    const dispose = installCellSelectTouchSupport(container);
+    const mousedowns = vi.fn();
+    cellArea.addEventListener('mousedown', mousedowns);
+    const menuItem = document.createElement('button');
+    container.append(menuItem);
+    const menuClicks = vi.fn();
+    const cellClicks = vi.fn();
+    menuItem.addEventListener('click', menuClicks);
+    cell.addEventListener('click', cellClicks);
+
+    const touch = makeTouch(1, 50, 80, cell);
+    container.dispatchEvent(touchEvent('touchstart', [touch], [touch], cell));
+    const contextMenu = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+    });
+    cellArea.dispatchEvent(contextMenu);
+    container.dispatchEvent(touchEvent('touchend', [], [touch], cell));
+
+    const menuCompatibilityClick = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+    });
+    Object.defineProperty(menuCompatibilityClick, 'sourceCapabilities', {
+      value: { firesTouchEvents: true },
+    });
+    menuItem.dispatchEvent(menuCompatibilityClick);
+
+    const cellCompatibilityClick = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+    });
+    Object.defineProperty(cellCompatibilityClick, 'sourceCapabilities', {
+      value: { firesTouchEvents: true },
+    });
+    cell.dispatchEvent(cellCompatibilityClick);
+
+    expect(contextMenu.defaultPrevented).toBe(false);
+    expect(mousedowns).not.toHaveBeenCalled();
+    expect(menuCompatibilityClick.defaultPrevented).toBe(false);
+    expect(menuClicks).toHaveBeenCalledTimes(1);
+    expect(cellCompatibilityClick.defaultPrevented).toBe(true);
+    expect(cellClicks).not.toHaveBeenCalled();
+
+    const desktopClick = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+    });
+    menuItem.dispatchEvent(desktopClick);
+    expect(menuClicks).toHaveBeenCalledTimes(2);
+    dispose();
+    container.remove();
+  });
+
+  it('does not suppress desktop mouse events after a mouse context menu', () => {
+    const { container, cell, cellArea } = makeFixture();
+    const dispose = installCellSelectTouchSupport(container);
+    const clicks = vi.fn();
+    cell.addEventListener('click', clicks);
+
+    cellArea.dispatchEvent(new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 50,
+      clientY: 80,
+    }));
+    cell.dispatchEvent(new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 50,
+      clientY: 80,
+    }));
+
+    expect(clicks).toHaveBeenCalledTimes(1);
     dispose();
     container.remove();
   });

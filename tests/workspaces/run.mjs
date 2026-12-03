@@ -35,6 +35,20 @@ async function waitFor(test, arg, timeout = 10_000) {
   await page.waitForFunction(test, arg, { timeout });
 }
 
+async function dispatchTouch(session, type, x, y, id = 1) {
+  await session.send('Input.dispatchTouchEvent', {
+    type,
+    touchPoints: type === 'touchEnd'
+      ? []
+      : [{ x, y, id, radiusX: 6, radiusY: 6, force: 1 }],
+  });
+}
+
+async function tapTouch(session, x, y, id = 1) {
+  await dispatchTouch(session, 'touchStart', x, y, id);
+  await dispatchTouch(session, 'touchEnd', x, y, id);
+}
+
 async function readDatabaseCatalog(targetPage = page) {
   return targetPage.evaluate(() => new Promise((resolve, reject) => {
     const request = indexedDB.open('nthuse-database-local-v1');
@@ -376,6 +390,12 @@ try {
   await page.keyboard.type('6000');
   await page.keyboard.press('Enter');
   await waitFor(() => document.querySelector('.fortune-name-box')?.innerText === 'A2', null);
+  await waitFor(() => {
+    const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+    const cell = records[0]?.sheets?.[0]?.celldata?.find((item) => item.r === 0 && item.c === 0);
+    return Number(cell?.v?.v) === 6000;
+  }, null, 10_000);
+  check(true, 'First A1 value is stored before the next cell is edited');
   await page.keyboard.type('6000');
   await page.keyboard.press('Enter');
   await waitFor(() => document.querySelector('.fortune-name-box')?.innerText === 'A3', null);
@@ -384,11 +404,34 @@ try {
   await waitFor(() => document.querySelector('.fortune-name-box')?.innerText === 'A4', null);
   await page.keyboard.press('ArrowUp');
   await waitFor(() => document.querySelector('#luckysheet-functionbox-cell')?.textContent?.trim() === '=SUM(A1:A2)', null);
-  await waitFor(() => {
-    const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
-    const cell = records[0]?.sheets?.[0]?.celldata?.find((item) => item.r === 2 && item.c === 0);
-    return cell?.v?.f === '=SUM(A1:A2)' && cell.v.v === 12000;
-  }, null);
+  try {
+    await waitFor(() => {
+      const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+      const cell = records[0]?.sheets?.[0]?.celldata?.find((item) => item.r === 2 && item.c === 0);
+      return cell?.v?.f === '=SUM(A1:A2)' && cell.v.v === 12000;
+    }, null);
+  } catch (error) {
+    const debug = await page.evaluate(() => {
+      const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+      return {
+        saveState: document.querySelector('[data-testid="automatic-save-state"]')?.dataset.saveState,
+        selectedCell: document.querySelector('.fortune-name-box')?.textContent,
+        formulaBar: document.querySelector('#luckysheet-functionbox-cell')?.textContent,
+        workbooks: records.map((book) => ({
+          id: book.id,
+          name: book.name,
+          sheets: book.sheets?.map((sheet) => ({
+            name: sheet.name,
+            a1: sheet.celldata?.find((cell) => cell.r === 0 && cell.c === 0),
+            a2: sheet.celldata?.find((cell) => cell.r === 1 && cell.c === 0),
+            a3: sheet.celldata?.find((cell) => cell.r === 2 && cell.c === 0),
+          })),
+        })),
+      };
+    });
+    console.error('Spreadsheet formula persistence diagnostic:', JSON.stringify(debug, null, 2));
+    throw error;
+  }
   await waitFor(() => {
     const summary = document.querySelector('.luckysheet-sheet-selection-calInfo')?.textContent ?? '';
     return summary.includes('Sum: 12000.00') || summary.includes('Sum: 1万2000.00');
@@ -422,6 +465,13 @@ try {
   await page.mouse.click(rect.x + 80, rect.y + 30);
   await page.keyboard.type(cellValue);
   await page.keyboard.press('Enter');
+  await waitFor(
+    () => document.querySelector('.fortune-name-box')?.innerText?.trim() === 'A2',
+    null,
+    10_000
+  );
+  check(true, 'Cell edit commits and selection moves from A1 to A2');
+
   await waitFor(() => document.querySelector('[data-testid="automatic-save-state"]')?.dataset.saveState === 'saving', null, 10_000);
   check(true, 'Spreadsheet displays an automatic-saving status while a cell edit is pending');
   await waitFor(({ expectedName, expectedValue }) => {
@@ -546,6 +596,201 @@ try {
     return workbook?.sheets?.[0]?.celldata?.find((cell) => cell.r === 2 && cell.c === 0)?.v?.f;
   }, workbookName);
   check(filledFormula === '=A2+1', 'Android-style touch fill copies and adjusts the formula into the cell below');
+
+  await page.evaluate((expectedName) => {
+    const key = 'nthuse-spreadsheet-workbooks-v1';
+    const records = JSON.parse(localStorage.getItem(key) ?? '[]');
+    const workbook = records.find((item) => item.name === expectedName);
+    const sheet = workbook?.sheets?.[0];
+    if (!sheet) throw new Error('Saved spreadsheet fixture is missing');
+    sheet.celldata = [];
+    for (let r = 0; r < 11; r += 1) {
+      for (let c = 0; c < 4; c += 1) {
+        if (r === 10 && c === 0) continue;
+        const value = r === 0 && c === 0
+          ? { v: 5, m: '5' }
+          : r === 1 && c === 0
+            ? { v: 6, m: '6', f: '=A1+1' }
+            : r === 9 && c === 0
+              ? { v: 42, m: '42' }
+              : { v: r * 10 + c + 1, m: String(r * 10 + c + 1) };
+        sheet.celldata.push({ r, c, v: value });
+      }
+    }
+    sheet.config = { ...(sheet.config ?? {}), borderInfo: [] };
+    localStorage.setItem(key, JSON.stringify(records));
+  }, workbookName);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.fortune-container', { timeout: 30_000 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await waitFor((expected) => document.querySelector('input[aria-label="Spreadsheet name"]')?.value === expected,
+    workbookName);
+  await waitFor(() => document.querySelector('[data-testid="automatic-save-state"]')?.dataset.saveState === 'current', null);
+
+  const rangeTouchSession = await page.context().newCDPSession(page);
+  await rangeTouchSession.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  try {
+    const gridOrigin = await page.locator('.fortune-cell-area').evaluate((area) => {
+      const rect = area.getBoundingClientRect();
+      return { x: rect.left, y: rect.top };
+    });
+    const cellPoint = (column, row) => ({
+      x: gridOrigin.x + 36.5 + column * 73,
+      y: gridOrigin.y + 10 + row * 20,
+    });
+    const a1 = cellPoint(0, 0);
+    const selectByTouchDrag = async (column, row) => {
+      const endpoint = cellPoint(column, row);
+      await dispatchTouch(rangeTouchSession, 'touchStart', a1.x, a1.y);
+      await page.waitForTimeout(220);
+      await dispatchTouch(rangeTouchSession, 'touchMove', endpoint.x, endpoint.y);
+      await dispatchTouch(rangeTouchSession, 'touchEnd', endpoint.x, endpoint.y);
+    };
+    const waitForName = async (start, end = start) => {
+      try {
+        await waitFor(({ first, last }) => {
+          const name = document.querySelector('.fortune-name-box')?.textContent ?? '';
+          return name.includes(first) && name.includes(last);
+        }, { first: start, last: end });
+      } catch (error) {
+        const actual = await page.locator('.fortune-name-box').textContent();
+        const bounds = await page.locator('.luckysheet-cell-selected').boundingBox();
+        throw new Error(`Expected spreadsheet range ${start}:${end}, got ${actual}; selection bounds: ${JSON.stringify(bounds)}; ${error}`);
+      }
+    };
+    const storedValues = () => page.evaluate((expectedName) => {
+      const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+      const sheet = records.find((item) => item.name === expectedName)?.sheets?.[0];
+      return (sheet?.celldata ?? [])
+        .map(({ r, c, v }) => [r, c, v?.v, v?.f ?? null])
+        .sort((left, right) => left[0] - right[0] || left[1] - right[1]);
+    }, workbookName);
+    const originalValues = await storedValues();
+
+    await tapTouch(rangeTouchSession, a1.x, a1.y);
+    await waitForName('A1');
+    check(true, 'Android-style single-cell touch selects A1');
+
+    await selectByTouchDrag(2, 0);
+    await waitForName('A1', 'C1');
+    check(true, 'Android-style finger drag selects the horizontal range A1:C1');
+    const horizontalSelection = await page.locator('.luckysheet-cell-selected').boundingBox();
+    check(!!horizontalSelection && horizontalSelection.width > 200 && horizontalSelection.height < 30,
+      'Horizontal touch selection visibly highlights three cells without extending to another row');
+
+    await selectByTouchDrag(0, 8);
+    await waitForName('A1', 'A9');
+    check(true, 'Android-style finger drag selects the vertical range A1:A9');
+    const verticalSelection = await page.locator('.luckysheet-cell-selected').boundingBox();
+    check(!!verticalSelection && verticalSelection.width < 90 && verticalSelection.height > 150,
+      'Vertical touch selection visibly highlights nine cells without extending to another column');
+
+    await selectByTouchDrag(2, 8);
+    await waitForName('A1', 'C9');
+    const rectangularSelection = await page.locator('.luckysheet-cell-selected').boundingBox();
+    check(!!rectangularSelection && rectangularSelection.width > 200 && rectangularSelection.height > 150,
+      'Android-style finger drag visibly selects the full rectangular range A1:C9');
+    check(JSON.stringify(await storedValues()) === JSON.stringify(originalValues),
+      'Ordinary touch range selection preserves every original cell value and formula');
+
+    const rangeBeforeBorderMenu = await page.locator('.fortune-name-box').innerText();
+    const moreButton = await page.getByRole('button', { name: 'More', exact: true }).boundingBox();
+    if (!moreButton) throw new Error('Spreadsheet More button is not visible at 390px');
+    await tapTouch(rangeTouchSession, moreButton.x + moreButton.width / 2, moreButton.y + moreButton.height / 2);
+    const borderButton = await page.getByRole('button', { name: 'Border: Dropdown' }).boundingBox();
+    if (!borderButton) throw new Error('Spreadsheet Border dropdown is not visible at 390px');
+    await tapTouch(rangeTouchSession, borderButton.x + borderButton.width / 2, borderButton.y + borderButton.height / 2);
+    const allBorders = page.getByText('All borders', { exact: true });
+    await allBorders.waitFor({ state: 'visible', timeout: 5_000 });
+    check(await page.locator('.fortune-name-box').innerText() === rangeBeforeBorderMenu,
+      'Opening the mobile Border menu keeps the selected range active');
+    const allBordersBox = await allBorders.boundingBox();
+    if (!allBordersBox) throw new Error('All borders option is not visible');
+    await tapTouch(rangeTouchSession, allBordersBox.x + allBordersBox.width / 2, allBordersBox.y + allBordersBox.height / 2);
+    await allBorders.waitFor({ state: 'hidden', timeout: 5_000 });
+    await waitFor((expectedName) => {
+      const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+      const borderInfo = records.find((item) => item.name === expectedName)?.sheets?.[0]?.config?.borderInfo ?? [];
+      return borderInfo.some((entry) => entry.borderType === 'border-all'
+        && entry.rangeType === 'range'
+        && entry.range?.some((range) => range.row?.[0] === 0 && range.row?.[1] === 8
+          && range.column?.[0] === 0 && range.column?.[1] === 2));
+    }, workbookName);
+    const appliedBorderRange = await page.evaluate((expectedName) => {
+      const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+      const borderInfo = records.find((item) => item.name === expectedName)?.sheets?.[0]?.config?.borderInfo ?? [];
+      return borderInfo.filter((entry) => entry.borderType === 'border-all').map((entry) => entry.range);
+    }, workbookName);
+    check(appliedBorderRange.length === 1
+      && appliedBorderRange[0]?.length === 1
+      && appliedBorderRange[0][0]?.row?.[0] === 0
+      && appliedBorderRange[0][0]?.row?.[1] === 8
+      && appliedBorderRange[0][0]?.column?.[0] === 0
+      && appliedBorderRange[0][0]?.column?.[1] === 2,
+    'All Borders stores a border range for A1:C9 only, leaving outside cells unaffected');
+    check(JSON.stringify(await storedValues()) === JSON.stringify(originalValues),
+      'Applying All Borders preserves the selected cells’ original values and formula');
+
+    const numericSource = cellPoint(0, 9);
+    await tapTouch(rangeTouchSession, numericSource.x, numericSource.y);
+    await waitForName('A10');
+    const fillHandle = await page.locator('.luckysheet-cs-fillhandle').boundingBox();
+    if (!fillHandle) throw new Error('FortuneSheet fill handle is not visible for numeric fill');
+    const fillStart = { x: fillHandle.x + 11, y: fillHandle.y + 11 };
+    const fillHeight = await page.locator('.luckysheet-cs-fillhandle').evaluate((handle) =>
+      handle.parentElement?.getBoundingClientRect().height ?? 0);
+    const fillEnd = { x: fillStart.x, y: fillStart.y + fillHeight * 1.5 };
+    await dispatchTouch(rangeTouchSession, 'touchStart', fillStart.x, fillStart.y, 3);
+    await dispatchTouch(rangeTouchSession, 'touchMove', fillEnd.x, fillEnd.y, 3);
+    await dispatchTouch(rangeTouchSession, 'touchEnd', fillEnd.x, fillEnd.y, 3);
+    try {
+      await waitFor((expectedName) => {
+        const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+        const cell = records.find((item) => item.name === expectedName)?.sheets?.[0]?.celldata
+          ?.find((item) => item.r === 10 && item.c === 0);
+        return cell?.v?.v === 42;
+      }, workbookName);
+    } catch (error) {
+      const current = await page.evaluate(({ expectedName, fillStart: start, fillEnd: end }) => {
+        const records = JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]');
+        const sheet = records.find((item) => item.name === expectedName)?.sheets?.[0];
+        return {
+          target: sheet?.celldata?.find((item) => item.r === 10 && item.c === 0),
+          source: sheet?.celldata?.find((item) => item.r === 9 && item.c === 0),
+          range: document.querySelector('.fortune-name-box')?.textContent,
+          hit: document.elementFromPoint(start.x, start.y)?.className,
+          fillStart: start,
+          fillEnd: end,
+        };
+      }, { expectedName: workbookName, fillStart, fillEnd });
+      throw new Error(`Numeric fill did not complete: ${JSON.stringify(current)}; ${error}`);
+    }
+    check(true, 'Android-style fill-handle touch copies a numeric value into the cell below');
+
+    const beforeScroll = await page.locator('.fortune-cell-area').evaluate((area) => ({
+      left: area.scrollLeft,
+      top: area.scrollTop,
+    }));
+    const scrollPoint = await page.locator('.fortune-cell-area').evaluate((area) => {
+      const rect = area.getBoundingClientRect();
+      return { x: Math.min(window.innerWidth - 30, rect.left + 230), y: rect.top + 260 };
+    });
+    await dispatchTouch(rangeTouchSession, 'touchStart', scrollPoint.x, scrollPoint.y, 4);
+    await dispatchTouch(rangeTouchSession, 'touchMove', scrollPoint.x, scrollPoint.y - 90, 4);
+    await dispatchTouch(rangeTouchSession, 'touchEnd', scrollPoint.x, scrollPoint.y - 90, 4);
+    await page.waitForTimeout(100);
+    const afterVerticalScroll = await page.locator('.fortune-cell-area').evaluate((area) => area.scrollTop);
+    await dispatchTouch(rangeTouchSession, 'touchStart', scrollPoint.x, scrollPoint.y, 5);
+    await dispatchTouch(rangeTouchSession, 'touchMove', scrollPoint.x - 90, scrollPoint.y, 5);
+    await dispatchTouch(rangeTouchSession, 'touchEnd', scrollPoint.x - 90, scrollPoint.y, 5);
+    await page.waitForTimeout(100);
+    const afterHorizontalScroll = await page.locator('.fortune-cell-area').evaluate((area) => area.scrollLeft);
+    check(afterVerticalScroll > beforeScroll.top && afterHorizontalScroll > beforeScroll.left,
+      'Quick vertical and horizontal finger swipes continue to scroll the spreadsheet');
+  } finally {
+    await rangeTouchSession.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await rangeTouchSession.detach();
+  }
 
   await page.getByRole('button', { name: 'New', exact: true }).click();
   await waitFor(() => JSON.parse(localStorage.getItem('nthuse-spreadsheet-workbooks-v1') ?? '[]').length >= 2, null, 10_000);
@@ -750,6 +995,62 @@ try {
   await page.getByText('All borders', { exact: true }).click();
   await page.getByText('All borders', { exact: true }).waitFor({ state: 'hidden', timeout: 5_000 });
   check(true, 'Mobile Border dropdown remains usable and accepts a selection');
+
+  const menuTouchSession = await page.context().newCDPSession(page);
+  await menuTouchSession.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  try {
+    await page.locator('.fortune-cell-area').scrollIntoViewIfNeeded();
+    const menuCell = await page.locator('.fortune-cell-area').evaluate((area) => {
+      const rect = area.getBoundingClientRect();
+      for (let y = Math.max(0, Math.ceil(rect.top + 8)); y < Math.min(innerHeight, rect.bottom); y += 8) {
+        for (let x = Math.max(0, Math.ceil(rect.left + 8)); x < Math.min(innerWidth, rect.right); x += 8) {
+          const target = document.elementFromPoint(x, y);
+          if (target?.closest('.fortune-cell-area') === area) return { x, y };
+        }
+      }
+      throw new Error('No visible spreadsheet cell is available for the long-press test');
+    });
+    check(true, 'Long-press test point hits a visible spreadsheet cell');
+    const openContextMenuByLongPress = async () => {
+      await dispatchTouch(menuTouchSession, 'touchStart', menuCell.x, menuCell.y, 7);
+      await page.waitForTimeout(700);
+      await page.evaluate(({ x, y }) => {
+        const target = document.elementFromPoint(x, y);
+        if (!target?.closest('.fortune-cell-area')) {
+          throw new Error('Long-press point no longer targets a spreadsheet cell');
+        }
+        target.dispatchEvent(new MouseEvent('contextmenu', {
+          bubbles: true,
+          cancelable: true,
+          button: 2,
+          clientX: x,
+          clientY: y,
+        }));
+      }, menuCell);
+      await page.waitForSelector('.fortune-context-menu', { timeout: 5_000 });
+      await dispatchTouch(menuTouchSession, 'touchEnd', menuCell.x, menuCell.y, 7);
+      await page.waitForSelector('.fortune-context-menu', { state: 'visible', timeout: 2_000 });
+    };
+
+    await openContextMenuByLongPress();
+    check(true, 'A held touchscreen gesture opens the context menu when a contextmenu event fires');
+    const outsideTap = await page.locator('.fortune-popover-backdrop').boundingBox();
+    if (!outsideTap) throw new Error('Spreadsheet context-menu backdrop is not visible');
+    await tapTouch(menuTouchSession, outsideTap.x + 5, outsideTap.y + 5, 8);
+    await page.waitForFunction(() => !document.querySelector('.fortune-context-menu'), { timeout: 2_000 });
+    check(true, 'A deliberate outside touch dismisses the spreadsheet context menu');
+
+    await openContextMenuByLongPress();
+    const copyOption = page.locator('.fortune-context-menu').getByText('Copy', { exact: true });
+    const copyBounds = await copyOption.boundingBox();
+    if (!copyBounds) throw new Error('Spreadsheet context-menu Copy action is not visible');
+    await tapTouch(menuTouchSession, copyBounds.x + copyBounds.width / 2, copyBounds.y + copyBounds.height / 2, 9);
+    await page.waitForFunction(() => !document.querySelector('.fortune-context-menu'), { timeout: 2_000 });
+    check(true, 'Choosing a context-menu action closes the spreadsheet context menu');
+  } finally {
+    await menuTouchSession.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await menuTouchSession.detach();
+  }
 
   // The local database model and workspace operate independently from Word and Spreadsheet.
   await page.goto(`${origin}/#/database`, { waitUntil: 'domcontentloaded' });

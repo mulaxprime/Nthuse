@@ -1,4 +1,5 @@
 <article>
+
   <h1 id="legal-title" tabindex="-1">Terms &amp; Conditions</h1>
   <p class="effective-date">Effective 1 December 2026</p>
 
@@ -13,7 +14,7 @@
 
   <h2>Backup &amp; Restore</h2>
   <p>Backup &amp; Restore creates a ZIP file on your device containing saved Word documents, their included images and embedded fonts, Spreadsheet workbooks, and Database projects. <strong>The archive is not encrypted and saved per-document Word AI conversation history is included.</strong> Anyone who can access the downloaded file may be able to read its contents. Keep it somewhere secure and separate from the device.</p>
-  <p>Restore validates the archive and adds copies with new IDs; it does not intentionally replace existing work. Duplicate names may be adjusted. A restore can fail because of storage limits or an interrupted write. Word recovery snapshots and broken-load recovery copies are not included. The archive also excludes AI API keys, browser file handles and unrelated application preferences. It includes saved per-document AI conversation history. Keep a separate copy of the original files where they matter.</p>
+  <p>Restore validates the archive and adds copies with new IDs; it does not intentionally replace existing work. Duplicate names may be adjusted. A restore can fail because of storage limits or an interrupted write. Word recovery snapshots and broken-load recovery copies are not included. The archive also excludes AI API keys, browser file handles and unrelated application preferences. Keep a separate copy of the original files where they matter.</p>
 
   <h2>Optional AI features</h2>
   <p>AI features are optional and require you to configure a model and endpoint. When you send a request, selected document context and your prompt go directly from your browser to that endpoint. The endpoint may be a third-party provider or a server you chose. Read the <a href="#/ai-data">AI &amp; Data Notice</a> before using AI. AI output can be inaccurate or unsuitable; review it before relying on it or keeping edits.</p>
@@ -23,7 +24,10 @@
   <p>Nthuse's source code and bundled components are subject to their own licences. The EdenText-derived code is marked AGPL-3.0-only and the repository includes additional EdenText terms and third-party notices. See the repository's <a href="https://github.com/mulaxprime/Nthuse/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>, <a href="https://github.com/mulaxprime/Nthuse/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE</a> and shipped <a href="licenses.txt" target="_blank" rel="noopener">third-party licence list</a>.</p>
 
   <h2>Contributions, reports and collaboration</h2>
-  <p>Pull requests and other contributions are reviewed; submitting one does not guarantee acceptance. Read the repository's current <a href="https://github.com/mulaxprime/Nthuse/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contribution guidance</a> and <a href="https://github.com/mulaxprime/Nthuse/blob/main/CLA.md" target="_blank" rel="noopener">CLA</a> before contributing. Those files currently identify EdenText and Steffen Becker as maintainer/licensor and set contribution terms. They have not been changed as part of this release; clarify their application with the repository owner before submitting a contribution.</p>
+  <p>Pull requests and other contributions are reviewed; submitting one does not guarantee acceptance. Contributions are subject to the repository's contribution guidance and applicable open-source licences.</p>
+  <p>The repository currently contains inherited contribution instructions and a Contributor Licence Agreement originating from EdenText. Those documents identify EdenText and Steffen Becker and have not been confirmed as the governing contribution agreement for Nthuse. Contact the operator before submitting a contribution if clarification is needed.</p>
+  <p>The repository's current GitHub Actions workflow checks pull requests against the upstream EdenText Contributor Licence Agreement and uses its specified signature process. The workflow references the agreement maintained in the EdenText repository. Its application as the governing contribution agreement for Nthuse has not been independently confirmed. Contact the operator for clarification before contributing.</p>
+  <p>The licences governing existing third-party and inherited components remain applicable. Submitting a contribution does not transfer ownership of another party's intellectual property.</p>
   <p>Report ordinary bugs through the <a href="https://github.com/mulaxprime/Nthuse/issues" target="_blank" rel="noopener">Nthuse issue tracker</a>. Do not include private student records, passwords, API keys or personal information in a public issue. For a suspected security issue, contact the operator privately at <a href="mailto:amantlempaekae@gmail.com">amantlempaekae@gmail.com</a> and avoid public disclosure until a response. No formal security bounty or response timeframe is promised.</p>
   <p>For collaboration, sponsorship or other enquiries, contact <a href="mailto:amantlempaekae@gmail.com">amantlempaekae@gmail.com</a>.</p>
 
