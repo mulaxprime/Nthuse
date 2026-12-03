@@ -1,3 +1,4 @@
+
 # Nthuse
 
 **Practical computing practice, beyond the computer laboratory.**
@@ -99,13 +100,16 @@ Students can practise:
 
 **Mobile improvements include:**
 
-- Touch support for the spreadsheet fill handle.
-- Dragging formulas using a finger.
-- Improved handling of interrupted touch gestures.
+- Selecting cell ranges by dragging a finger across cells.
+- Applying borders to a selected range without changing cell values.
+- Using the fill handle separately to copy values and autofill formulas.
+- Keeping the long-press context menu open after the gesture.
+- Dismissing the context menu by tapping outside it.
+- Preserving normal horizontal and vertical spreadsheet scrolling.
 - Compact automatic-saving indicators for smaller screens.
 - Improved selection-summary number formatting.
 
-The fill-handle implementation has automated browser coverage, including simulated touch interactions. Physical-device compatibility should continue to be tested.
+These interactions have automated browser and unit-test coverage. The range-selection, border, fill-handle, scrolling and context-menu behaviour has also been tested on a physical Android phone.
 
 ### 3. Nthuse Database
 
@@ -151,7 +155,20 @@ Users can create one downloadable ZIP archive containing supported information f
 - Database projects, including SQLite data and supported project metadata.
 - Saved per-document Word AI conversation history.
 
-Restoration is designed to add restored copies without intentionally replacing existing projects. Nthuse validates backup contents before restoring them and assigns new identifiers to restored projects.
+Restoration is designed to add restored copies without intentionally replacing existing projects. Restored projects receive new identifiers to avoid overwriting the original projects.
+
+### Backup validation and corruption checks
+
+Before restoring a backup, Nthuse checks whether the uploaded archive can be read as a ZIP file and whether its manifest uses a supported backup format and version.
+
+The application rejects tested invalid archives, including:
+
+- Corrupted or unreadable ZIP archives.
+- Backup archives with unsupported format versions.
+
+When these checks fail, Nthuse displays an error instead of proceeding with restoration. Automated tests also verify that invalid backup files do not modify existing workspace data.
+
+**Scope limitation:** These checks apply to Nthuse unified backup ZIP archives. They are not a universal corruption scanner for every individually imported DOCX, XLSX, CSV or SQLite file. They also do not guarantee that every possible form of internal data corruption will be detected.
 
 ### Important backup limitations
 
@@ -223,8 +240,14 @@ Selected Android testing has included:
 - Entering data and testing formulas.
 - Testing absolute cell references.
 - Importing multi-sheet Excel workbooks.
-- Testing touch-oriented spreadsheet interactions.
-- Checking compact saving indicators.
+- Dragging across cells to select ranges.
+- Applying borders to selected ranges.
+- Using the fill handle to copy values and formulas.
+- Opening the context menu with a long press.
+- Closing the context menu by tapping outside.
+- Checking normal scrolling and compact saving indicators.
+
+The range-selection, border, fill-handle and context-menu interactions have been confirmed on a physical Android phone. The tested interactions were smooth on that device.
 
 **Database**
 - Testing database operations and report exports.
@@ -232,6 +255,7 @@ Selected Android testing has included:
 
 **Backup & Restore**
 - Creating unified ZIP backups.
+- Testing backup validation with invalid and unsupported ZIP files.
 - Restoring workspace data on a phone.
 - Checking that existing workspace information remains available.
 
@@ -306,15 +330,19 @@ npm run build
 
 The production build is generated in the `dist/` directory.
 
-The workspace regression suite covers areas including:
+The regression test suite covers areas including:
 
 - Navigation between the three workspaces.
 - Word document editing and storage.
 - Spreadsheet formulas, storage and file imports/exports.
-- Mobile spreadsheet interactions.
+- Mobile spreadsheet touch interactions.
 - Database tables, records, queries, forms and reports.
-- Backup and restore across all three workspaces.
+- Backup validation and restore across all three workspaces.
+- Recovery from interrupted restores.
+- Offline workspace access.
 - Legal-page routes, navigation and responsive layouts.
+
+The latest verified development run passed the Svelte checks, production build, spreadsheet touch unit tests and full workspace integration suite.
 
 Automated tests do not replace testing on physical devices and different browsers.
 
@@ -341,16 +369,20 @@ Do not submit API keys, passwords, real student records or private documents in 
 
 For security concerns, contact the developer privately rather than publishing exploitable details in a public issue.
 
+**Contribution agreement note:** The repository contains inherited EdenText contribution documentation and a GitHub Actions workflow that references the upstream EdenText Contributor Licence Agreement and its signature process. Its applicability as the governing contribution agreement for Nthuse has not been independently confirmed. Contact the project maintainer for clarification before contributing.
+
 ## Current development status
 
 Nthuse is actively developed and currently in beta.
 
-The current application includes:
+The current production application includes:
 
 - Three integrated computing workspaces.
 - Mobile-oriented Word and Spreadsheet improvements.
+- Finger-drag spreadsheet range selection and range-specific borders.
+- Touch fill-handle support and mobile context-menu handling.
 - Local browser storage and offline-capable application resources.
-- Unified Backup & Restore.
+- Unified Backup & Restore with ZIP validation.
 - Optional AI assistance in Word.
 - Mobile-responsive Settings navigation.
 - Published Terms, Privacy, Acceptable Use and AI & Data notices.
@@ -382,8 +414,6 @@ Please review:
 - `public/licenses.txt`
 
 Do not remove applicable upstream copyright notices or third-party licence acknowledgements.
-
----
 
 ## Contact
 
