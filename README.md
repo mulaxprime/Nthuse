@@ -220,6 +220,12 @@ Nthuse is a Progressive Web App (PWA). On supported browsers, it can be installe
 
 The service worker caches the application shell and main workspace assets. Some additional resources are cached only when first requested.
 
+**Recommended preparation for offline use:**
+
+After installing Nthuse or receiving an update, connect to the internet and load the latest version. Open Nthuse Word, Nthuse Spreadsheet and Nthuse Database at least once while online. This gives each workspace an opportunity to load the additional resources it needs and allows those resources to be cached before you go offline.
+
+This is a preparation step, not a guarantee that every feature will work offline on every device or browser. A workspace or resource that has not been loaded and cached may be unavailable without an internet connection.
+
 **Offline limitations:**
 - The first visit requires an internet connection.
 - Offline availability depends on previously cached resources.
@@ -292,6 +298,12 @@ Available tests do not guarantee compatibility with every device or browser. Tes
 Nthuse Word uses **EdenText**, an open-source browser-based word processor created by Steffen Becker, as its starting foundation. Nthuse adapts and extends that work and integrates it with Nthuse Spreadsheet and Nthuse Database.
 
 Original project: https://github.com/stffnb/edentext
+
+Nthuse Spreadsheet also integrates and adapts **FortuneExcel**, an open-source project by Corbe30 used for XLSX and CSV file handling.
+
+Original project: https://github.com/Corbe30/FortuneExcel
+
+FortuneExcel is distributed under the MIT License. Its source and licence information are retained in `packages/fortune-excel/`.
 
 Third-party libraries, fonts and data retain their respective licences. See `NOTICE.md`, `THIRD-PARTY-NOTICES.md` and `public/font-licenses/`.
 
